@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>כתיבה גלובלית – מוגן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8F8;
+    --surface:#FFFFFF;
+    --ink:#1F2A2A;
+    --muted:#5A6B6B;
+    --accent:#2F7A78;
+    --accent-dark:#215856;
+    --accent-soft:#E4F0EF;
+    --border:#DCE4E3;
+    --focus:#1F2A2A;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Heebo', 'Segoe UI', Arial, sans-serif;
+    -webkit-tap-highlight-color:transparent;
+  }
+  body{
+    display:flex; justify-content:center;
+    padding:20px 16px 40px;
+  }
+  .app{
+    width:100%; max-width:880px;
+  }
+
+  /* ---------- header ---------- */
+  .top-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand{
+    font-size:1rem; font-weight:600; color:var(--muted);
+    letter-spacing:0.02em;
+  }
+  .settings-btn{
+    background:var(--surface);
+    border:2px solid var(--border);
+    color:var(--muted);
+    border-radius:14px;
+    width:52px; height:52px;
+    font-size:1.5rem;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+  }
+  .settings-btn:focus-visible, button:focus-visible, .card:focus-visible, input:focus-visible{
+    outline:3px solid var(--focus); outline-offset:2px;
+  }
+
+  h1.title{
+    font-size:2.1rem;
+    font-weight:800;
+    text-align:center;
+    margin:8px 0 26px;
+    line-height:1.3;
+  }
+
+  /* ---------- input ---------- */
+  .input-wrap{ margin-bottom:26px; }
+  input#typeInput{
+    width:100%;
+    font-family:inherit;
+    font-size:1.6rem;
+    font-weight:500;
+    padding:20px 22px;
+    border-radius:20px;
+    border:3px solid var(--border);
+    background:var(--surface);
+    color:var(--ink);
+    text-align:right;
+  }
+  input#typeInput::placeholder{ color:#98A6A5; }
+  input#typeInput:focus{ border-color:var(--accent); }
+
+  /* ---------- section labels ---------- */
+  .section-label{
+    font-size:1.15rem;
+    font-weight:600;
+    color:var(--muted);
+    margin:4px 2px 14px;
+  }
+
+  /* ---------- card grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
+    gap:16px;
+  }
+  .card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--surface);
+    border:2px solid var(--border);
+    border-right:8px solid var(--cat-color, var(--accent));
+    border-radius:18px;
+    padding:18px 20px;
+    min-height:96px;
+    cursor:pointer;
+    text-align:right;
+    font-family:inherit;
+  }
+  :root{ color-scheme:light; }
+  .card{ touch-action:manipulation; color:var(--ink); }
+  .card .label{ color:var(--ink); }
+  @media (hover:hover){ .card:hover{ background:var(--cat-tint, var(--accent-soft)); } }
+  .card:active{ background:var(--cat-tint, var(--accent-soft)); }
+  .card:active{ transform:scale(0.98); }
+  .card .icon{
+    flex:0 0 auto;
+    width:56px; height:56px;
+    border-radius:14px;
+    background:var(--cat-tint, var(--accent-soft));
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.9rem;
+  }
+  .card .label{
+    font-size:1.32rem;
+    font-weight:600;
+    line-height:1.35;
+  }
+  .card.no-icon .label{ font-size:1.32rem; }
+
+  .empty-hint{
+    color:var(--muted);
+    font-size:1.05rem;
+    padding:10px 4px;
+  }
+
+
+  /* ---------- suggestion dropdown: attached right under the input ---------- */
+  .input-wrap{
+    position:sticky; top:0; z-index:10;
+    background:var(--bg);
+    padding:6px 0 12px;
+    margin-bottom:0;
+  }
+  #suggestionsSection{
+    background:var(--surface);
+    border:3px solid var(--accent);
+    border-radius:20px;
+    padding:12px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    max-height:55vh;
+  }
+  #suggestionsSection .sheet-inner{ margin:0; }
+  #suggestGrid{ grid-template-columns:1fr; gap:10px; }
+  #suggestGrid .card{ min-height:84px; }
+  @media (max-height:700px){
+    body.typing .top-bar, body.typing h1.title{ display:none; }
+  }
+
+  /* ---------- communication box (after selection) ---------- */
+  .comm-box{
+    background:var(--surface);
+    border:3px solid var(--accent);
+    border-radius:24px;
+    padding:36px 28px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .comm-box .icon-big{
+    width:96px; height:96px;
+    border-radius:22px;
+    background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-size:3.2rem;
+  }
+  .comm-box .text-big{
+    font-size:2.1rem;
+    font-weight:700;
+    line-height:1.35;
+  }
+
+  .replay-btn{
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    width:100%;
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:18px;
+    padding:20px;
+    font-family:inherit;
+    font-size:1.35rem;
+    font-weight:700;
+    cursor:pointer;
+    margin-bottom:16px;
+  }
+  .replay-btn:active{ background:var(--accent-dark); }
+  .replay-btn .spk{ font-size:1.5rem; }
+
+  .action-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  .action-btn{
+    font-family:inherit;
+    font-size:1.25rem;
+    font-weight:700;
+    padding:20px;
+    border-radius:18px;
+    cursor:pointer;
+    border:2px solid var(--border);
+    background:var(--surface);
+    color:var(--ink);
+  }
+  .action-btn.primary{
+    background:var(--surface);
+    border:2px solid var(--accent);
+    color:var(--accent-dark);
+  }
+  .action-btn:active{ background:var(--accent-soft); }
+
+  /* ---------- settings modal ---------- */
+  .overlay{
+    position:fixed; inset:0;
+    background:rgba(20,30,30,0.55);
+    display:flex; align-items:flex-start; justify-content:center;
+    padding:26px 14px;
+    overflow:auto;
+    z-index:50;
+  }
+  .overlay[hidden]{ display:none; }
+  .panel{
+    background:var(--surface);
+    width:100%; max-width:760px;
+    border-radius:22px;
+    padding:26px 22px 32px;
+  }
+  .panel-header{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .panel-header h2{ font-size:1.5rem; margin:0; }
+  .close-btn{
+    background:var(--bg);
+    border:2px solid var(--border);
+    border-radius:12px;
+    width:44px; height:44px;
+    font-size:1.2rem;
+    cursor:pointer;
+  }
+
+  fieldset{
+    border:2px solid var(--border);
+    border-radius:16px;
+    padding:16px;
+    margin:0 0 22px;
+  }
+  legend{ font-weight:700; padding:0 8px; font-size:1.05rem; }
+  .form-row{
+    display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;
+  }
+  .form-row > div{ flex:1 1 160px; display:flex; flex-direction:column; gap:6px; }
+  label{ font-size:0.95rem; font-weight:600; color:var(--muted); }
+  input[type=text], select{
+    font-family:inherit;
+    font-size:1.05rem;
+    padding:10px 12px;
+    border-radius:10px;
+    border:2px solid var(--border);
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; flex:1 1 160px; }
+  .checkbox-row input{ width:20px; height:20px; }
+  .save-btn{
+    font-family:inherit;
+    font-size:1.05rem;
+    font-weight:700;
+    padding:12px 22px;
+    border-radius:12px;
+    border:none;
+    background:var(--accent);
+    color:#fff;
+    cursor:pointer;
+  }
+  .vocab-list{ display:flex; flex-direction:column; gap:10px; }
+  .vocab-item{
+    display:flex; align-items:center; gap:10px;
+    border:2px solid var(--border);
+    border-radius:14px;
+    padding:10px 12px;
+  }
+  .vocab-item .icon-mini{
+    width:38px; height:38px; border-radius:8px;
+    background:var(--accent-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; flex:0 0 auto;
+  }
+  .vocab-item .info{ flex:1 1 auto; min-width:0; }
+  .vocab-item .info .txt{ font-weight:700; font-size:1.05rem; }
+  .vocab-item .info .meta{ font-size:0.85rem; color:var(--muted); }
+  .vocab-item .btns{ display:flex; gap:6px; flex:0 0 auto; }
+  .icon-btn{
+    width:38px; height:38px;
+    border-radius:8px;
+    border:2px solid var(--border);
+    background:var(--bg);
+    cursor:pointer;
+    font-size:1rem;
+  }
+  .cat-filter{ margin-bottom:14px; }
+  .vocab-item{ scroll-margin-top:190px; }
+  .more-btn{ margin-top:10px; font-family:inherit; font-size:1rem; font-weight:700; padding:8px 16px; border-radius:12px; border:2px solid var(--border); background:#fff; color:var(--ink); cursor:pointer; display:none; }
+  .save-note{ margin-top:18px; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap; font-size:1rem; color:var(--muted); }
+  .note-btn{ font-family:inherit; font-size:1rem; font-weight:700; padding:10px 16px; border-radius:12px; border:2px solid var(--border); background:#fff; color:var(--ink); cursor:pointer; }
+  .icon img, .icon-big img, .icon-mini img{ width:100%; height:100%; object-fit:contain; border-radius:inherit; display:block; }
+  .card .icon.has-img{ width:64px; height:64px; background:#fff; }
+  .icon-big.has-img{ width:150px; height:150px; background:#fff; }
+  .icon-mini.has-img{ background:#fff; }
+  .img-tools{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .backup-btn{ font-family:inherit; font-size:1rem; font-weight:700; padding:10px 16px; border-radius:12px; border:2px solid var(--accent); background:#fff; color:var(--accent-dark); cursor:pointer; }
+  .small-note{ font-size:0.9rem; color:var(--muted); line-height:1.5; margin:6px 0 12px; }
+  .panel-sticky{ position:-webkit-sticky; position:sticky; top:-26px; z-index:5; background:var(--surface); padding:26px 0 12px; margin:-26px 0 10px; }
+  fieldset{ scroll-margin-top:150px; }
+
+  @media (max-width:480px){
+    h1.title{ font-size:1.7rem; }
+    .comm-box .text-big{ font-size:1.6rem; }
+    .card .label{ font-size:1.15rem; }
+  }
+
+  /* ---------- compact, search-style layout ---------- */
+  h1.title{ font-size:1.6rem; margin:2px 0 12px; }
+  .top-bar{ margin-bottom:6px; }
+  .settings-btn{ width:44px; height:44px; font-size:1.3rem; }
+  .input-wrap{ position:relative; padding:4px 0 8px; }
+  .input-wrap .mag{ position:absolute; right:18px; top:calc(50% - 2px); transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+  input#typeInput{ font-size:1.3rem; padding:12px 18px; padding-right:56px; border-radius:999px; border-width:2px; }
+  .card{ min-height:72px; padding:12px 16px; gap:12px; }
+  .card .icon{ width:44px; height:44px; font-size:1.5rem; border-radius:12px; }
+  .card .label{ font-size:1.2rem; }
+  .section-label{ font-size:1rem; margin:2px 2px 10px; }
+
+  #suggestionsSection{
+    padding:0; border:2px solid var(--border); border-radius:16px;
+    max-height:none; touch-action:pan-y;
+  }
+  #suggestGrid{ gap:0; }
+  #suggestGrid .card{
+    border:none; border-bottom:1px solid var(--border);
+    border-right:5px solid var(--cat-color, var(--accent));
+    border-radius:0; min-height:66px; padding:10px 16px; background:transparent;
+  }
+  #suggestGrid .card:last-child{ border-bottom:none; }
+  .empty-hint{ padding:16px; }
+
+  /* while typing: search bar on top, the list fills the rest and is the only scroller */
+  /* simple and robust: the search bar stays pinned to the top, the list sits right under it and scrolls with the page */
+  .input-wrap{ position:-webkit-sticky; position:sticky; top:0; z-index:30; }
+  #suggestionsSection{ max-height:none !important; overflow:visible; margin-bottom:24px; }
+  .settings-btn{ opacity:.18; background:transparent; border-color:transparent; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; transition:opacity .2s; }
+  .settings-btn.holding{ opacity:.8; transition:opacity 2s linear; }
+  .settings-btn:focus-visible{ opacity:1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top-bar">
+    <span class="brand">מסך תקשורת</span>
+    <button class="settings-btn" id="openSettings" aria-label="הגדרות מורה (לחיצה ארוכה)">⚙</button>
+  </div>
+
+  <h1 class="title">מה אני רוצה לבקש או להגיד?</h1>
+
+  <div id="mainView">
+    <div class="input-wrap">
+      <svg class="mag" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+      <input id="typeInput" type="text" placeholder="התחל לכתוב..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="הקלד כאן">
+    </div>
+
+    <div id="suggestionsSection" style="display:none;" aria-label="הצעות">
+      <div class="sheet-inner">
+        <div class="grid" id="suggestGrid"></div>
+        <div class="empty-hint" id="emptyHint" style="display:none;">לא מצאתי התאמה &mdash; נסה עוד אות אחת</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="commView" style="display:none;">
+    <div class="comm-box">
+      <div class="icon-big" id="commIcon"></div>
+      <div class="text-big" id="commText"></div>
+    </div>
+    <button class="replay-btn" id="replayBtn"><span class="spk">🔊</span> השמע שוב</button>
+    <div class="action-row">
+      <button class="action-btn primary" id="newSentenceBtn">משפט חדש</button>
+      <button class="action-btn" id="editBtn">מחק</button>
+    </div>
+    <div class="save-note" id="saveNote" style="display:none;">
+      <span id="saveNoteText"></span>
+      <button type="button" class="note-btn" id="saveNoteBtn"></button>
+    </div>
+  </div>
+
+</div>
+
+<div class="overlay" id="gate" hidden style="align-items:center;z-index:60;">
+  <div class="panel" style="max-width:360px;text-align:center;">
+    <h2 style="margin-top:0;">כניסה למורים</h2>
+    <div id="gateQ" dir="ltr" style="font-size:2rem;font-weight:800;margin:12px 0;"></div>
+    <input type="text" id="gateA" inputmode="numeric" autocomplete="off" dir="ltr" aria-label="תשובה" style="width:140px;font-size:1.5rem;text-align:center;">
+    <div id="gateMsg" class="small-note" role="status"></div>
+    <div class="img-tools" style="justify-content:center;">
+      <button type="button" class="save-btn" id="gateOk">כניסה</button>
+      <button type="button" class="backup-btn" id="gateCancel">ביטול</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= settings modal ================= -->
+<div class="overlay" id="settingsOverlay" hidden>
+  <div class="panel">
+    <div class="panel-sticky">
+      <div class="panel-header">
+        <h2>הגדרות מורה</h2>
+        <button class="close-btn" id="closeSettings" aria-label="סגור">✕</button>
+      </div>
+      <input type="text" id="searchVocab" placeholder="🔍 חיפוש מילה או משפט באוצר המילים..." autocomplete="off" style="width:100%;font-size:1.15rem;padding:12px 14px;">
+      <div id="settingsMsg" role="status" style="color:var(--accent-dark);font-weight:600;min-height:1.2em;padding-top:6px;"></div>
+    </div>
+
+    <fieldset id="recentFieldset" style="display:none;">
+      <legend>נוספו לאחרונה</legend>
+      <div class="vocab-list" id="recentList"></div>
+      <button type="button" class="more-btn" id="recentMore"></button>
+    </fieldset>
+
+    <fieldset id="usedFieldset" style="display:none;">
+      <legend>בשימוש לאחרונה</legend>
+      <div class="vocab-list" id="usedList"></div>
+      <button type="button" class="more-btn" id="usedMore"></button>
+    </fieldset>
+
+    <button type="button" class="backup-btn" id="toggleAddBtn" style="width:100%;margin-bottom:16px;font-size:1.1rem;padding:14px;">＋ הוספת מילה חדשה</button>
+
+    <fieldset id="addFieldset" style="display:none;">
+      <legend>הוספת מילה / משפט חדש</legend>
+      <div class="form-row">
+        <div style="flex:2 1 220px;">
+          <label for="fText">טקסט</label>
+          <input type="text" id="fText" placeholder="לדוגמה: מוזיקה">
+        </div>
+        <div class="checkbox-row" style="align-self:flex-end;">
+          <input type="checkbox" id="fFreq">
+          <label for="fFreq" style="margin:0;">בשימוש תכוף</label>
+        </div>
+        <div class="checkbox-row" style="align-self:flex-end;">
+          <input type="checkbox" id="fWant">
+          <label for="fWant" style="margin:0;">להוסיף "אני רוצה"</label>
+        </div>
+        <div>
+          <label for="fIcon">אייקון (אימוג'י, לא חובה)</label>
+          <input type="text" id="fIcon" placeholder="🙂" maxlength="4">
+        </div>
+        <div>
+          <label>תמונה / סמל (לא חובה)</label>
+          <div class="img-tools">
+            <button type="button" class="backup-btn" id="fCameraBtn">📷 צילום</button>
+            <button type="button" class="backup-btn" id="fGalleryBtn">🖼️ מהגלריה</button>
+            <div class="icon-mini" id="fPreview" style="display:none;"></div>
+            <input type="file" id="fImage" accept="image/*" style="display:none;">
+            <input type="file" id="fCamera" accept="image/*" capture="environment" style="display:none;">
+          </div>
+        </div>
+        <div class="checkbox-row" style="align-self:flex-end;">
+          <input type="checkbox" id="fRemoveBg">
+          <label for="fRemoveBg" style="margin:0;">הסר רקע אוטומטית</label>
+        </div>
+      </div>
+      <button class="save-btn" id="addItemBtn">הוסף</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>מי מדבר/ת?</legend>
+      <div class="img-tools">
+        <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:1.1rem;color:var(--ink);"><input type="radio" name="gender" id="genderM" style="width:22px;height:22px;"> בן (רוצֶה, צריך)</label>
+        <label style="display:flex;align-items:center;gap:8px;margin:0;font-size:1.1rem;color:var(--ink);"><input type="radio" name="gender" id="genderF" style="width:22px;height:22px;"> בת (רוצָה, צריכה)</label>
+      </div>
+      <div class="small-note">משפיע על המשפטים שנאמרים ומוצגים בגוף ראשון, כמו "אני רוצה" ו"אני עייפה". משפטים שפונים למישהו אחר, כמו "תעזור לי", לא משתנים.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>אוצר מילים קיים</legend>
+      <div class="vocab-list" id="vocabList"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>מילים שאי אפשר להגיד</legend>
+      <div class="small-note">מילה או צירוף שתוסיפו לא יוצעו, לא ייאמרו ולא יישמרו. תוכן מיני ואיברים מוצנעים חסומים תמיד.</div>
+      <div class="img-tools">
+        <input type="text" id="blockInput" placeholder="מילה לחסימה" style="flex:1 1 180px;">
+        <button type="button" class="save-btn" id="blockAdd">חסום</button>
+      </div>
+      <div class="img-tools" id="blockList" style="margin-top:12px;"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>גיבוי והעברה בין מכשירים</legend>
+      <div class="small-note">"שמירת גיבוי" יוצרת קובץ אחד עם כל אוצר המילים והתמונות מהמכשיר הזה. אפשר לשלוח אותו (מייל, וואטסאפ, AirDrop) ולייבא אותו באייפד אחר, או לשמור אותו כגיבוי.</div>
+      <div class="img-tools">
+        <button type="button" class="backup-btn" id="exportBtn">שמירת גיבוי</button>
+        <button type="button" class="backup-btn" id="importMergeBtn">ייבוא ומיזוג</button>
+        <button type="button" class="backup-btn" id="importReplaceBtn">ייבוא והחלפת הכל</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;">
+      </div>
+      <div class="small-note">מיזוג: מילים עם אותו טקסט מתעדכנות לפי הקובץ, ומילים אחרות נשארות. החלפת הכל: אוצר המילים במכשיר הזה הופך זהה לקובץ.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>סמלים אוטומטיים (ניסיוני)</legend>
+      <div class="checkbox-row">
+        <input type="checkbox" id="autoSymToggle">
+        <label for="autoSymToggle" style="margin:0;">חפש סמל ב-ARASAAC למילים בודדות שאין להן תמונה</label>
+      </div>
+      <div class="small-note">פועל רק באתר החי, כשיש חיבור לאינטרנט. החיפוש לפי המילה עלול לבחור סמל לא מתאים, ולכן מילים עם סמל כזה מסומנות "סמל אוטומטי" ברשימה, ואפשר להחליף או להסיר.<br>סמלים: ARASAAC (ממשלת אראגון, ספרד), מאת Sergio Palao, ברישיון CC BY-NC-SA, לשימוש לא מסחרי.</div>
+    </fieldset>
+  </div>
+</div>
+
+<script>
+/* ===================== CATEGORIES ===================== */
+const CATEGORIES = [
+  {id:'food', name:'אוכל', color:'#C98A4B', tint:'#FBF0E3'},
+  {id:'fruitveg', name:'פירות וירקות', color:'#6A9A4B', tint:'#EEF5E7'},
+  {id:'utensils', name:'כלי אוכל', color:'#8C6A4B', tint:'#F3ECE3'},
+  {id:'drink', name:'שתייה', color:'#3E7CB1', tint:'#E7F0F8'},
+  {id:'toilet', name:'שירותים', color:'#7A5EA8', tint:'#F0EAF8'},
+  {id:'help', name:'עזרה', color:'#2F7A78', tint:'#E4F0EF'},
+  {id:'break', name:'הפסקה / מנוחה', color:'#5E8C5A', tint:'#EBF3EA'},
+  {id:'pain', name:'כאב / אי-נוחות', color:'#A85A46', tint:'#F6E9E6'},
+  {id:'emotions', name:'רגשות', color:'#B8944B', tint:'#F8F2E3'},
+  {id:'school', name:'למידה / פעילות', color:'#4B7A9E', tint:'#E9F1F6'},
+  {id:'social', name:'תקשורת חברתית', color:'#6B7A8C', tint:'#EDF0F2'},
+  {id:'other', name:'נוספו אוטומטית', color:'#7A8A8A', tint:'#EEF1F1'},
+];
+const catById = id => CATEGORIES.find(c=>c.id===id);
+
+/* ===================== DEFAULT VOCABULARY ===================== */
+/* priority: lower number = more essential / shown earlier when scores tie */
+const DEFAULT_VOCAB = [
+  // FOOD
+  {text:'לאכול', wantPrefix:true, category:'food', icon:'🍽️', keywords:['אוכל','רעב'], priority:1, frequent:true},
+  {text:'אוכל', category:'food', icon:'🍽️', keywords:[], priority:2, frequent:false},
+  {text:'לחם', category:'food', icon:'🍞', keywords:[], priority:4, frequent:false},
+  {text:'כריך', category:'food', icon:'🥪', keywords:[], priority:4, frequent:false},
+  {text:'פרי', category:'food', icon:'🍎', keywords:[], priority:4, frequent:false},
+  {text:'תפוח', category:'food', icon:'🍎', keywords:[], priority:5, frequent:false},
+  {text:'בננה', category:'food', icon:'🍌', keywords:[], priority:5, frequent:false},
+  {text:'עוגייה', category:'food', icon:'🍪', keywords:['עוגיה'], priority:2, frequent:true},
+  {text:'חטיף', category:'food', icon:'🥨', keywords:[], priority:2, frequent:true},
+  {text:'ארוחת בוקר', category:'food', icon:'🍳', keywords:[], priority:5, frequent:false},
+  {text:'ארוחת צהריים', category:'food', icon:'🍱', keywords:[], priority:5, frequent:false},
+  {text:'אני רעב', category:'food', icon:'🍽️', keywords:['אוכל'], priority:1, frequent:true},
+  {text:'אני לא רוצה לאכול', category:'food', icon:'', keywords:['אוכל'], priority:6, frequent:false},
+  {text:'עוד אוכל', category:'food', icon:'🍽️', keywords:['אוכל'], priority:3, frequent:false},
+  {text:'סלט', category:'food', icon:'🥗', keywords:[], priority:2, frequent:true},
+  {text:'פסטה', category:'food', icon:'🍝', keywords:[], priority:5, frequent:false},
+  {text:'אורז', category:'food', icon:'🍚', keywords:[], priority:5, frequent:false},
+  {text:'ביצה', category:'food', icon:'🥚', keywords:[], priority:5, frequent:false},
+  {text:'גבינה', category:'food', icon:'🧀', keywords:[], priority:5, frequent:false},
+  {text:'יוגורט', category:'food', icon:'', keywords:[], priority:5, frequent:false},
+  {text:'מרק', category:'food', icon:'🍲', keywords:[], priority:5, frequent:false},
+  {text:'פיצה', category:'food', icon:'🍕', keywords:[], priority:5, frequent:false},
+  {text:'שוקולד', category:'food', icon:'🍫', keywords:[], priority:5, frequent:false},
+  {text:'גלידה', category:'food', icon:'🍦', keywords:[], priority:5, frequent:false},
+  {text:'עוגה', category:'food', icon:'🎂', keywords:[], priority:5, frequent:false},
+
+  // FRUITS & VEGETABLES
+  {text:'תפוז', category:'fruitveg', icon:'🍊', keywords:[], priority:5, frequent:false},
+  {text:'ענבים', category:'fruitveg', icon:'🍇', keywords:[], priority:5, frequent:false},
+  {text:'אבטיח', category:'fruitveg', icon:'🍉', keywords:[], priority:5, frequent:false},
+  {text:'מלון', category:'fruitveg', icon:'🍈', keywords:[], priority:5, frequent:false},
+  {text:'תות', category:'fruitveg', icon:'🍓', keywords:[], priority:5, frequent:false},
+  {text:'אגס', category:'fruitveg', icon:'🍐', keywords:[], priority:5, frequent:false},
+  {text:'אפרסק', category:'fruitveg', icon:'🍑', keywords:[], priority:5, frequent:false},
+  {text:'שזיף', category:'fruitveg', icon:'', keywords:[], priority:5, frequent:false},
+  {text:'קלמנטינה', category:'fruitveg', icon:'🍊', keywords:[], priority:5, frequent:false},
+  {text:'אננס', category:'fruitveg', icon:'🍍', keywords:[], priority:5, frequent:false},
+  {text:'עגבנייה', category:'fruitveg', icon:'🍅', keywords:[], priority:5, frequent:false},
+  {text:'מלפפון', category:'fruitveg', icon:'🥒', keywords:[], priority:5, frequent:false},
+  {text:'גזר', category:'fruitveg', icon:'🥕', keywords:[], priority:5, frequent:false},
+  {text:'פלפל', category:'fruitveg', icon:'🫑', keywords:[], priority:5, frequent:false},
+  {text:'חסה', category:'fruitveg', icon:'🥬', keywords:[], priority:5, frequent:false},
+  {text:'בצל', category:'fruitveg', icon:'🧅', keywords:[], priority:5, frequent:false},
+  {text:'תפוח אדמה', category:'fruitveg', icon:'🥔', keywords:[], priority:5, frequent:false},
+  {text:'ברוקולי', category:'fruitveg', icon:'🥦', keywords:[], priority:5, frequent:false},
+  {text:'תירס', category:'fruitveg', icon:'🌽', keywords:[], priority:5, frequent:false},
+  {text:'קישוא', category:'fruitveg', icon:'', keywords:[], priority:5, frequent:false},
+
+  // EATING UTENSILS
+  {text:'כף', category:'utensils', icon:'🥄', keywords:[], priority:2, frequent:true},
+  {text:'כפית', category:'utensils', icon:'🥄', keywords:[], priority:5, frequent:false},
+  {text:'מזלג', category:'utensils', icon:'🍴', keywords:[], priority:2, frequent:true},
+  {text:'סכין', category:'utensils', icon:'🔪', keywords:[], priority:5, frequent:false},
+  {text:'צלחת', category:'utensils', icon:'🍽️', keywords:[], priority:5, frequent:false},
+  {text:'קערה', category:'utensils', icon:'🥣', keywords:[], priority:5, frequent:false},
+  {text:'כוס', category:'utensils', icon:'🥤', keywords:[], priority:5, frequent:false},
+  {text:'מפית', category:'utensils', icon:'', keywords:[], priority:5, frequent:false},
+  {text:'קשית', category:'utensils', icon:'', keywords:[], priority:5, frequent:false},
+
+  // DRINK
+  {text:'לשתות', wantPrefix:true, category:'drink', icon:'💧', keywords:['שתייה','מים'], priority:1, frequent:true},
+  {text:'מים', category:'drink', icon:'💧', keywords:['שתייה'], priority:2, frequent:true},
+  {text:'בקבוק', category:'drink', icon:'🍶', keywords:['מים','שתייה'], priority:4, frequent:false},
+  {text:'אני צמא', category:'drink', icon:'💧', keywords:['מים','שתייה'], priority:1, frequent:true},
+  {text:'עוד מים', category:'drink', icon:'💧', keywords:['שתייה'], priority:3, frequent:false},
+  {text:'אני לא רוצה לשתות', category:'drink', icon:'', keywords:['שתייה'], priority:6, frequent:false},
+
+  // TOILET
+  {text:'אני צריך לשירותים', category:'toilet', icon:'🚽', keywords:['שירותים'], priority:1, frequent:true},
+  {text:'שירותים', category:'toilet', icon:'🚽', keywords:[], priority:2, frequent:true},
+  {text:'פיפי', category:'toilet', icon:'🚽', keywords:['שירותים'], priority:3, frequent:false},
+  {text:'קקי', category:'toilet', icon:'🚽', keywords:['שירותים'], priority:3, frequent:false},
+  {text:'אני צריך עזרה בשירותים', category:'toilet', icon:'🚽', keywords:['שירותים','עזרה'], priority:4, frequent:false},
+
+  // HELP
+  {text:'אני צריך עזרה', category:'help', icon:'🤝', keywords:['עזרה'], priority:1, frequent:true},
+  {text:'תעזור לי', category:'help', icon:'🤝', keywords:['עזרה'], priority:2, frequent:false},
+  {text:'אני לא מצליח', category:'help', icon:'', keywords:['עזרה'], priority:4, frequent:false},
+  {text:'קשה לי', category:'help', icon:'', keywords:['עזרה'], priority:4, frequent:false},
+  {text:'אני לא מבין', category:'help', icon:'', keywords:['עזרה'], priority:4, frequent:false},
+  {text:'תראה לי', category:'help', icon:'👀', keywords:['עזרה'], priority:5, frequent:false},
+  {text:'תפתח לי', category:'help', icon:'', keywords:['עזרה'], priority:5, frequent:false},
+  {text:'תביא לי', category:'help', icon:'', keywords:['עזרה'], priority:5, frequent:false},
+
+  // BREAK / REST
+  {text:'הפסקה', wantPrefix:true, category:'break', icon:'🪑', keywords:['מנוחה'], priority:1, frequent:true},
+  {text:'אני צריך לנוח', category:'break', icon:'🛌', keywords:['מנוחה','עייף'], priority:2, frequent:false},
+  {text:'אני עייף', category:'break', icon:'😴', keywords:['מנוחה'], priority:2, frequent:true},
+  {text:'לשבת', wantPrefix:true, category:'break', icon:'🪑', keywords:[], priority:4, frequent:false},
+  {text:'לצאת', wantPrefix:true, category:'break', icon:'🚪', keywords:[], priority:3, frequent:false},
+  {text:'להיות לבד', wantPrefix:true, category:'break', icon:'', keywords:[], priority:4, frequent:false},
+  {text:'אני צריך שקט', category:'break', icon:'🤫', keywords:[], priority:3, frequent:false},
+
+  // PAIN / DISCOMFORT
+  {text:'כואב לי', category:'pain', icon:'🤕', keywords:[], priority:1, frequent:true},
+  {text:'לא נעים לי', category:'pain', icon:'', keywords:[], priority:3, frequent:false},
+  {text:'אני לא מרגיש טוב', category:'pain', icon:'🤒', keywords:[], priority:2, frequent:false},
+  {text:'חם לי', category:'pain', icon:'☀️', keywords:[], priority:3, frequent:false},
+  {text:'קר לי', category:'pain', icon:'❄️', keywords:[], priority:3, frequent:false},
+  {text:'מפריע לי', category:'pain', icon:'', keywords:[], priority:4, frequent:false},
+  {text:'חזק מדי', category:'pain', icon:'🔊', keywords:['רעש'], priority:4, frequent:false},
+  {text:'יש יותר מדי רעש', category:'pain', icon:'🔊', keywords:[], priority:4, frequent:false},
+
+  // EMOTIONS
+  {text:'אני שמח', category:'emotions', icon:'😊', keywords:[], priority:2, frequent:false},
+  {text:'אני עצוב', category:'emotions', icon:'😢', keywords:[], priority:2, frequent:false},
+  {text:'אני כועס', category:'emotions', icon:'😠', keywords:[], priority:2, frequent:false},
+  {text:'אני מפחד', category:'emotions', icon:'😨', keywords:[], priority:2, frequent:false},
+  {text:'אני לחוץ', category:'emotions', icon:'😰', keywords:[], priority:3, frequent:false},
+  {text:'אני מתוסכל', category:'emotions', icon:'😣', keywords:[], priority:3, frequent:false},
+  {text:'אני לא רוצה', category:'emotions', icon:'', keywords:[], priority:3, frequent:false},
+  {text:'אני רוצה', category:'emotions', icon:'', keywords:[], priority:3, frequent:false},
+
+  // SCHOOL / ACTIVITY
+  {text:'לעבוד', wantPrefix:true, category:'school', icon:'📝', keywords:[], priority:3, frequent:false},
+  {text:'לשחק', wantPrefix:true, category:'school', icon:'🧸', keywords:[], priority:2, frequent:false},
+  {text:'סיימתי', category:'school', icon:'✅', keywords:[], priority:2, frequent:true},
+  {text:'עוד לא סיימתי', category:'school', icon:'⏳', keywords:[], priority:3, frequent:false},
+  {text:'מה עושים עכשיו?', category:'school', icon:'', keywords:[], priority:3, frequent:false},
+  {text:'מחשב', wantPrefix:true, category:'school', icon:'💻', keywords:[], priority:4, frequent:false},
+  {text:'טלפון', wantPrefix:true, category:'school', icon:'📱', keywords:[], priority:4, frequent:false},
+  {text:'לצייר', wantPrefix:true, category:'school', icon:'🎨', keywords:[], priority:4, frequent:false},
+  {text:'לצאת לחצר', wantPrefix:true, category:'school', icon:'🌳', keywords:[], priority:3, frequent:false},
+  {text:'הביתה', wantPrefix:true, category:'school', icon:'🏠', keywords:[], priority:2, frequent:true},
+
+  // SOCIAL
+  {text:'כן', category:'social', icon:'👍', keywords:[], priority:1, frequent:true},
+  {text:'לא', category:'social', icon:'👎', keywords:[], priority:1, frequent:true},
+  {text:'תודה', category:'social', icon:'🙏', keywords:[], priority:2, frequent:false},
+  {text:'בבקשה', category:'social', icon:'', keywords:[], priority:3, frequent:false},
+  {text:'שלום', category:'social', icon:'👋', keywords:[], priority:2, frequent:false},
+  {text:'לדבר', wantPrefix:true, category:'social', icon:'💬', keywords:[], priority:3, frequent:false},
+  {text:'חכה', category:'social', icon:'✋', keywords:[], priority:3, frequent:false},
+  {text:'די', category:'social', icon:'✋', keywords:[], priority:2, frequent:false},
+  {text:'תפסיק', category:'social', icon:'✋', keywords:[], priority:3, frequent:false},
+  {text:'בוא איתי', category:'social', icon:'🚶', keywords:[], priority:3, frequent:false},
+  {text:'לבד', wantPrefix:true, category:'social', icon:'', keywords:[], priority:4, frequent:false},
+  {text:'שתבוא איתי', wantPrefix:true, category:'social', icon:'🚶', keywords:[], priority:4, frequent:false},
+];
+
+/* quick-access defaults, referenced by text so they always reflect current vocab */
+const QUICK_ACCESS_TEXTS = [
+  'אני צריך לשירותים',
+  'אני רוצה לשתות',
+  'אני רוצה לאכול',
+  'אני צריך עזרה',
+  'אני רוצה הפסקה',
+  'כואב לי'
+];
+
+/* ===================== CONTENT FILTER ===================== */
+const BLOCK_KEY = 'heAacSafeBlocked_v1';
+function loadBlocked(){ try{ const a = JSON.parse(localStorage.getItem(BLOCK_KEY) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; }catch(e){ return []; } }
+let customBlocked = loadBlocked();
+function saveBlocked(){ try{ localStorage.setItem(BLOCK_KEY, JSON.stringify(customBlocked)); return true; }catch(e){ return false; } }
+
+function cleanText(s){
+  return String(s || '').toLowerCase()
+    .replace(/[\u0591-\u05C7]/g, '')
+    .replace(/['"׳״`’.,_*\-]/g, '')
+    .replace(/[^\u05D0-\u05EAa-z0-9]+/g, ' ')
+    .replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ')
+    .replace(/(.)\1{2,}/g, '$1$1')
+    .replace(/\s+/g, ' ').trim();
+}
+const words = s => cleanText(s).split(' ');
+/* מילים קצרות: רק תחיליות ו/ה/ל/ב, כדי לא לחסום מילים תמימות */
+const SHORT_BLOCK = new Set(words('זין זיין פין פות שד שדיים אשך אשכים ציצי ציצים תחת ישבן טוסיק בולבול פופיק_לא פטמה פטמות דגדגן נרתיק ערוה ערווה זרע שפיך אנוס אונס אנס מציצה סקס פורנו זונה זונות מזדיין'));
+SHORT_BLOCK.delete(cleanText('פופיק_לא').split(' ')[0]); SHORT_BLOCK.delete('לא');
+const LONG_BLOCK = new Set(words('פטמות אשכים איבר_מין לזיין לזין מזדיינים הזדיינות תזדיין זיינתי זיינו שרמוטה שרמוטות מניאק אוננות לאונן מאונן אורגזמה זקפה חרמן חרמנית פורנוגרפיה סקסי מינית מיניות ארוטי עירום עירומה ערום ערומה קונדום וגינה פניס כוסית כוסיות').filter(w => w !== 'איבר' && w !== 'מינ'));
+const BLOCK_PHRASES = ['איבר מין','איברי מין','אברי מין','איבר המין','איברים מוצנעים','איברים פרטיים','יחסי מין','לעשות מין','קיום יחסים','כוס אמק','כוס אמא','כוס אחתק','כוס שלי','כוס שלך','כוס שלה','בולבול שלי','בולבול שלו'].map(cleanText);
+const EN_BLOCK = new Set('sex sexy porn penis vagina dick cock pussy boobs breast breasts nipple butt ass anus nude naked fuck'.split(' '));
+const BAD_EMOJI = /[\u{1F346}\u{1F51E}\u{1F4A6}\u{1F595}\u{1F459}\u{1F445}\u{1F48B}]/u;
+
+function hasForm(token, set, prefix){
+  if(set.has(token)) return true;
+  const m = token.match(prefix);
+  return !!(m && m[0] && set.has(token.slice(m[0].length)));
+}
+function isBuiltinBlocked(text){
+  if(BAD_EMOJI.test(String(text || ''))) return true;
+  const t = cleanText(text);
+  if(!t) return false;
+  /* אותיות מופרדות ברווחים: ז י ן */
+  const joined = t.replace(/(^| )((?:[\u05D0-\u05EA] ){1,}[\u05D0-\u05EA])(?= |$)/g, (m, a, b) => a + cleanText(b.replace(/ /g,'')));
+  const padded = ' ' + joined + ' ';
+  if(BLOCK_PHRASES.some(p => padded.includes(' ' + p + ' '))) return true;
+  const tokens = joined.split(' ');
+  return tokens.some((w, i) => {
+    if(w === 'חזה') return !['עופ','הודו'].includes(tokens[i+1]);
+    if(w === 'החזה' || w === 'בחזה') return true;
+    return EN_BLOCK.has(w)
+      || hasForm(w, SHORT_BLOCK, /^ו?[הלב]?/)
+      || hasForm(w, LONG_BLOCK, /^ו?[שכלמב]?ה?/);
+  });
+}
+/* מילים שהמורה הוסיפה: כולל תחיליות וסיומות נפוצות */
+function isCustomBlocked(text){
+  const t = ' ' + cleanText(text) + ' ';
+  return customBlocked.some(b => {
+    const c = cleanText(b);
+    if(!c) return false;
+    const esc = c.replace(/ /g, ' ו?[הלב]?');
+    return new RegExp(' ו?[שכלמב]?ה?' + esc + '(?:ימ|ות|י|כ|ו|ה)? ').test(t);
+  });
+}
+function isBlocked(text){ return isBuiltinBlocked(text) || isCustomBlocked(text); }
+function itemBlocked(it){
+  const icon = it.icon === '🍑' && it.text !== 'אפרסק';
+  return icon || [it.text, it.displayText, it.sentence, it.icon].concat(it.keywords || []).some(x => x && isBlocked(x));
+}
+/* סינון תוצאות מספריית הסמלים */
+function safeSymbols(data){
+  if(!Array.isArray(data)) return [];
+  return data.filter(r => {
+    if(r.sex || r.violence) return false;
+    const tags = [].concat(r.tags || [], r.categories || []).join(' ').toLowerCase();
+    if(/sex|genital|reproduct|nud|erotic/.test(tags)) return false;
+    return !(r.keywords || []).some(k => k && k.keyword && isBlocked(k.keyword));
+  });
+}
+
+/* ===================== STORAGE ===================== */
+const STORAGE_KEY = 'heAacSafeVocab_v1';
+const VERSION_KEY = 'heAacSafeVocabVersion_v1';
+const DEFAULT_VOCAB_VERSION = 4; /* bump when DEFAULT_VOCAB gains new built-in items */
+
+function loadVocab(){
+  let raw = null, savedVersion = 0;
+  try{
+    raw = localStorage.getItem(STORAGE_KEY);
+    savedVersion = parseInt(localStorage.getItem(VERSION_KEY) || '0', 10);
+  }catch(e){}
+
+  let vocabList = null;
+  if(raw){
+    try{
+      const parsed = JSON.parse(raw);
+      if(Array.isArray(parsed) && parsed.length) vocabList = parsed;
+    }catch(e){}
+  }
+
+  if(!vocabList){
+    vocabList = DEFAULT_VOCAB.map((it,i)=>({...it, id:'d'+i}));
+    saveVocab(vocabList);
+    setVocabVersion(DEFAULT_VOCAB_VERSION);
+    return vocabList;
+  }
+
+  if(savedVersion < DEFAULT_VOCAB_VERSION){
+    if(savedVersion < 4){
+      const MIGRATE_V4 = {'אני רוצה לאכול':'לאכול','אני רוצה לשתות':'לשתות','אני רוצה הפסקה':'הפסקה','אני רוצה לשבת':'לשבת','אני רוצה לצאת':'לצאת','אני רוצה להיות לבד':'להיות לבד','אני רוצה לעבוד':'לעבוד','אני רוצה לשחק':'לשחק','אני רוצה מחשב':'מחשב','אני רוצה טלפון':'טלפון','אני רוצה לצייר':'לצייר','אני רוצה לצאת לחצר':'לצאת לחצר','אני רוצה הביתה':'הביתה','אני רוצה לדבר':'לדבר','אני רוצה לבד':'לבד','אני רוצה שתבוא איתי':'שתבוא איתי'};
+      Object.keys(MIGRATE_V4).forEach(oldT => {
+        const idx = vocabList.findIndex(v => v.text === oldT);
+        if(idx < 0) return;
+        if(vocabList.some(v => v.text === MIGRATE_V4[oldT])){ vocabList.splice(idx, 1); return; }
+        vocabList[idx].text = MIGRATE_V4[oldT];
+        if(vocabList[idx].wantPrefix === undefined) vocabList[idx].wantPrefix = true;
+      });
+    }
+    const existingTexts = new Set(vocabList.map(v => v.text));
+    DEFAULT_VOCAB.forEach((it,i) => {
+      if(!existingTexts.has(it.text)){
+        vocabList.push({...it, id:'d'+i+'_v'+DEFAULT_VOCAB_VERSION});
+      }
+    });
+    if(savedVersion < 3){
+      const FREQ_V3 = ['מים','עוגייה','חטיף','מזלג','כף','סלט'];
+      vocabList.forEach(v => { if(FREQ_V3.includes(v.text)){ v.frequent = true; v.priority = Math.min(v.priority||5, 2); } });
+    }
+    saveVocab(vocabList);
+    setVocabVersion(DEFAULT_VOCAB_VERSION);
+  }
+  return vocabList;
+}
+function saveVocab(v){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); return true; }catch(e){ return false; }
+}
+function setVocabVersion(n){
+  try{ localStorage.setItem(VERSION_KEY, String(n)); }catch(e){}
+}
+
+let vocab = loadVocab();
+
+/* ===================== FUZZY MATCH ===================== */
+function levenshtein(a,b){
+  const m=a.length, n=b.length;
+  if(m===0) return n;
+  if(n===0) return m;
+  const dp = Array.from({length:m+1},()=>new Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i;
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++){
+    for(let j=1;j<=n;j++){
+      const cost = a[i-1]===b[j-1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i-1][j]+1,
+        dp[i][j-1]+1,
+        dp[i-1][j-1]+cost
+      );
+    }
+  }
+  return dp[m][n];
+}
+
+/*
+  Matching is tiered so that anything actually starting with the typed
+  letters always outranks weaker matches, regardless of frequency/priority:
+    tier 0 - the phrase itself starts with the typed text (best)
+    tier 1 - a keyword for the phrase starts with the typed text
+    tier 2 - the typed text appears somewhere inside the phrase/keyword
+    tier 3 - fuzzy/typo-tolerant match
+*/
+/* letters that sound alike: typing one also brings up words starting with the others */
+const SOUND_ALIKE = {
+  'ת':['ט'], 'ט':['ת'],
+  'כ':['ק','ח'], 'ק':['כ'], 'ח':[],
+  'א':['ע','ה'], 'ע':['א','ה'], 'ה':['א','ע'],
+  'ב':['ו'], 'ו':[],
+  'ס':['ש'], 'ש':[]
+};
+function normFinal(s){
+  return s.replace(/ך/g,'כ').replace(/ם/g,'מ').replace(/ן/g,'נ').replace(/ף/g,'פ').replace(/ץ/g,'צ');
+}
+function skeleton(s){ return normFinal(s).replace(/[והי]/g, ''); }
+function soundAlikeStart(target, input){
+  if(target.length < input.length) return false;
+  for(let i = 0; i < input.length; i++){
+    const c = input[i], t = target[i];
+    if(t !== c && !(SOUND_ALIKE[c] && SOUND_ALIKE[c].includes(t))) return false;
+  }
+  return true;
+}
+
+function matchDetail(input, target){
+  if(!target) return null;
+  input = normFinal(input);
+  target = normFinal(target);
+  if(target.startsWith(input)){
+    return {tier:0, score:100 - Math.max(0, target.length - input.length) * 0.3};
+  }
+  if(soundAlikeStart(target, input)){
+    return {tier:1.5, score:90 - Math.max(0, target.length - input.length) * 0.3};
+  }
+  const sk = skeleton(input), tk = skeleton(target);
+  if(sk.length >= 1 && soundAlikeStart(tk, sk)){
+    return {tier:1.8, score:85 - Math.max(0, tk.length - sk.length) * 0.3};
+  }
+  if(target.includes(input)){
+    return {tier:2, score:70 - Math.max(0, target.length - input.length) * 0.2};
+  }
+  const window = target.slice(0, input.length + 1);
+  const dist = levenshtein(input, window);
+  const tolerance = Math.max(1, Math.ceil(input.length * 0.4));
+  if(dist <= tolerance){
+    return {tier:3, score:50 - dist * 6};
+  }
+  return null;
+}
+
+function betterDetail(a, b){
+  if(!a) return b;
+  if(!b) return a;
+  if(a.tier !== b.tier) return a.tier < b.tier ? a : b;
+  return a.score >= b.score ? a : b;
+}
+
+function bestScoreForItem(input, item){
+  let best = matchDetail(input, item.text);
+  for(const kw of (item.keywords||[])){
+    const kwDetail = matchDetail(input, kw);
+    if(kwDetail){
+      // a keyword prefix match still ranks behind an actual word-prefix match (tier 0)
+      const adjustedTier = kwDetail.tier === 0 ? 1 : (kwDetail.tier === 1.5 ? 1.6 : (kwDetail.tier === 1.8 ? 1.9 : kwDetail.tier));
+      best = betterDetail(best, {tier: adjustedTier, score: kwDetail.score * 0.85});
+    }
+  }
+  if(!best) return null;
+  // frequency/priority only break ties *within* the same tier, never across tiers
+  const bonus = (item.frequent ? 25 : 0) - (item.priority || 5);
+  return {tier: best.tier, score: best.score + bonus};
+}
+
+function getSuggestions(input, limit=40){
+  if(isBlocked(input)) return [];
+  const scored = vocab
+    .filter(it => !itemBlocked(it))
+    .map(item => ({item, detail: bestScoreForItem(input, item)}))
+    .filter(s => s.detail)
+    .sort((a,b) => {
+      if(a.detail.tier !== b.detail.tier) return a.detail.tier - b.detail.tier;
+      return b.detail.score - a.detail.score;
+    });
+  return scored.slice(0, limit).map(s => s.item);
+}
+
+/* ===================== SPEECH ===================== */
+let hebrewVoice = null;
+function pickHebrewVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const voices = window.speechSynthesis.getVoices();
+  hebrewVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('he')) || null;
+}
+if('speechSynthesis' in window){
+  pickHebrewVoice();
+  window.speechSynthesis.onvoiceschanged = pickHebrewVoice;
+}
+function speak(text){
+  if(isBlocked(text)) return;
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'he-IL';
+  if(hebrewVoice) u.voice = hebrewVoice;
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+/* ===================== DOM refs ===================== */
+const typeInput = document.getElementById('typeInput');
+const mainView = document.getElementById('mainView');
+const commView = document.getElementById('commView');
+const suggestionsSection = document.getElementById('suggestionsSection');
+const suggestGrid = document.getElementById('suggestGrid');
+const emptyHint = document.getElementById('emptyHint');
+const commIcon = document.getElementById('commIcon');
+const commText = document.getElementById('commText');
+
+let lastTypedText = '';
+
+/* ===================== render cards ===================== */
+/* ===== pictures / symbols ===== */
+const SYMBOL_PREF_KEY = 'heAacSafeAutoSymbols_v1';
+function autoSymbolsOn(){ try{ return localStorage.getItem(SYMBOL_PREF_KEY) !== '0'; }catch(e){ return true; } }
+function setAutoSymbols(on){ try{ localStorage.setItem(SYMBOL_PREF_KEY, on ? '1' : '0'); }catch(e){} }
+function itemImageSrc(item){
+  if(item.image && item.image.startsWith('data:image/')) return item.image;
+  if(item.symbolUrl && !item.noSymbol && item.symbolUrl.startsWith('https://static.arasaac.org/')) return item.symbolUrl;
+  return '';
+}
+function fillVisual(el, item){
+  el.textContent = '';
+  const src = itemImageSrc(item);
+  el.classList.toggle('has-img', !!src);
+  if(src){
+    const im = document.createElement('img');
+    im.src = src; im.alt = '';
+    el.appendChild(im);
+    return true;
+  }
+  if(item.icon){ el.textContent = item.icon; return true; }
+  return false;
+}
+/* shrink a chosen photo/symbol so it fits comfortably in browser storage */
+const BG_PREF_KEY = 'heAacSafeRemoveBg_v1';
+function getRemoveBg(){ try{ return localStorage.getItem(BG_PREF_KEY) !== '0'; }catch(e){ return true; } }
+function setRemoveBg(on){ try{ localStorage.setItem(BG_PREF_KEY, on ? '1' : '0'); }catch(e){} }
+let lastBgResult = 'off';
+function bgMessage(){
+  if(lastBgResult === 'removed') showMsg('הרקע הוסר והתמונה על רקע לבן');
+  else if(lastBgResult === 'skipped') showMsg('לא זוהה רקע אחיד, התמונה נשמרה כמו שהיא');
+  else showMsg('');
+}
+/* whiten a plain background: flood-fill from the edges over colours close to the border colour */
+function whitenBackground(ctx, w, h){
+  const TOL = 48;
+  const img = ctx.getImageData(0, 0, w, h), d = img.data, n = w * h;
+  const rs = [], gs = [], bs = [];
+  const addB = (x, y) => { const i = (y * w + x) * 4; rs.push(d[i]); gs.push(d[i+1]); bs.push(d[i+2]); };
+  for(let x = 0; x < w; x++){ addB(x, 0); addB(x, h - 1); }
+  for(let y = 1; y < h - 1; y++){ addB(0, y); addB(w - 1, y); }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1];
+  const br = med(rs), bg = med(gs), bb = med(bs);
+  const distBg = i => Math.hypot(d[i] - br, d[i+1] - bg, d[i+2] - bb);
+  /* only continue when the picture's border really is one plain colour */
+  let okB = 0, totB = 0;
+  const chk = (x, y) => { totB++; if(distBg((y * w + x) * 4) < TOL * 1.3) okB++; };
+  for(let x = 0; x < w; x++){ chk(x, 0); chk(x, h - 1); }
+  for(let y = 1; y < h - 1; y++){ chk(0, y); chk(w - 1, y); }
+  if(okB / totB < 0.7) return 'skipped';
+  const mask = new Uint8Array(n), stack = [];
+  const seed = (x, y) => { const p = y * w + x; if(!mask[p] && distBg(p * 4) < TOL){ mask[p] = 1; stack.push(p); } };
+  for(let x = 0; x < w; x++){ seed(x, 0); seed(x, h - 1); }
+  for(let y = 0; y < h; y++){ seed(0, y); seed(w - 1, y); }
+  while(stack.length){
+    const p = stack.pop(), x = p % w, y = (p / w) | 0, j = p * 4;
+    const nb = [[x-1,y],[x+1,y],[x,y-1],[x,y+1]];
+    for(const [nx, ny] of nb){
+      if(nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+      const q = ny * w + nx;
+      if(mask[q]) continue;
+      const i = q * 4;
+      const dB = distBg(i);
+      const dN = Math.hypot(d[i] - d[j], d[i+1] - d[j+1], d[i+2] - d[j+2]);
+      if(dB < TOL || (dN < 9 && dB < TOL * 2.2)){ mask[q] = 1; stack.push(q); }
+    }
+  }
+  let count = 0;
+  for(let p = 0; p < n; p++) count += mask[p];
+  const frac = count / n;
+  if(frac < 0.04 || frac > 0.9) return 'skipped';
+  const edge = new Uint8Array(n);
+  for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){
+    const p = y * w + x;
+    if(mask[p]) continue;
+    if((x > 0 && mask[p-1]) || (x < w-1 && mask[p+1]) || (y > 0 && mask[p-w]) || (y < h-1 && mask[p+w])) edge[p] = 1;
+  }
+  for(let p = 0; p < n; p++){
+    const i = p * 4;
+    if(mask[p]){ d[i] = d[i+1] = d[i+2] = 255; }
+    else if(edge[p]){ d[i] = d[i] + (255 - d[i]) * 0.55; d[i+1] = d[i+1] + (255 - d[i+1]) * 0.55; d[i+2] = d[i+2] + (255 - d[i+2]) * 0.55; }
+  }
+  ctx.putImageData(img, 0, 0);
+  return 'removed';
+}
+
+function makeBtn(text, fn){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'backup-btn'; b.style.padding = '8px 12px'; b.textContent = text;
+  b.addEventListener('click', fn);
+  return b;
+}
+function canvasToDataUrl(src, removeBg){
+  const max = 240;
+  const k = Math.min(1, max / Math.max(src.width, src.height));
+  const w = Math.max(1, Math.round(src.width * k)), h = Math.max(1, Math.round(src.height * k));
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(src, 0, 0, w, h);
+  lastBgResult = removeBg ? whitenBackground(ctx, w, h) : 'off';
+  return cv.toDataURL('image/jpeg', 0.88);
+}
+/* rotate + crop screen shown after choosing or taking a photo; resolves with a canvas, or null if cancelled */
+function openImageEditor(file){
+  return new Promise(resolve => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const work = document.createElement('canvas');
+      work.width = Math.max(1, Math.round(img.width * k));
+      work.height = Math.max(1, Math.round(img.height * k));
+      work.getContext('2d').drawImage(img, 0, 0, work.width, work.height);
+      runImageEditor(work, resolve);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); showMsg('לא הצלחתי לקרוא את התמונה'); resolve(null); };
+    img.src = url;
+  });
+}
+function runImageEditor(work, resolve){
+  const ov = document.createElement('div');
+  ov.className = 'overlay'; ov.style.zIndex = '80'; ov.style.alignItems = 'center';
+  const box = document.createElement('div');
+  box.className = 'panel'; box.style.maxWidth = '540px'; box.style.padding = '18px';
+  const title = document.createElement('h2'); title.style.margin = '0 0 6px'; title.style.fontSize = '1.3rem'; title.textContent = 'עריכת תמונה';
+  const hint = document.createElement('div'); hint.className = 'small-note'; hint.textContent = 'גררי על התמונה כדי לבחור אזור ולחצי "חתוך לבחירה". אפשר גם לסובב. "איפוס" מחזיר את התמונה המקורית.';
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'display:block;margin:8px auto;max-width:100%;touch-action:none;border-radius:10px;background:#eee;cursor:crosshair;';
+  const ctx = cv.getContext('2d');
+  let crop = null, start = null, W = work;
+  const orig = work;
+  function layout(){
+    const maxW = Math.max(160, Math.min(480, window.innerWidth - 90));
+    const maxH = Math.max(160, Math.round(window.innerHeight * 0.5));
+    const sc = Math.min(maxW / W.width, maxH / W.height);
+    cv.width = Math.max(1, Math.round(W.width * sc)); cv.height = Math.max(1, Math.round(W.height * sc));
+    draw();
+  }
+  function draw(){
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(W, 0, 0, cv.width, cv.height);
+    if(crop && crop.w > 0 && crop.h > 0){
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(0, 0, cv.width, crop.y);
+      ctx.fillRect(0, crop.y + crop.h, cv.width, cv.height - crop.y - crop.h);
+      ctx.fillRect(0, crop.y, crop.x, crop.h);
+      ctx.fillRect(crop.x + crop.w, crop.y, cv.width - crop.x - crop.w, crop.h);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.strokeRect(crop.x, crop.y, crop.w, crop.h);
+    }
+  }
+  function pos(e){
+    const r = cv.getBoundingClientRect();
+    const x = Math.min(cv.width, Math.max(0, (e.clientX - r.left) * cv.width / r.width));
+    const y = Math.min(cv.height, Math.max(0, (e.clientY - r.top) * cv.height / r.height));
+    return {x, y};
+  }
+  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); start = pos(e); crop = {x:start.x, y:start.y, w:0, h:0}; draw(); });
+  cv.addEventListener('pointermove', e => {
+    if(!start) return;
+    const p = pos(e);
+    crop = {x:Math.min(start.x, p.x), y:Math.min(start.y, p.y), w:Math.abs(p.x - start.x), h:Math.abs(p.y - start.y)};
+    draw();
+  });
+  cv.addEventListener('pointerup', () => { start = null; if(crop && (crop.w < 20 || crop.h < 20)) crop = null; draw(); });
+  function rotate(dir){
+    const r = document.createElement('canvas');
+    r.width = W.height; r.height = W.width;
+    const c = r.getContext('2d');
+    c.translate(r.width / 2, r.height / 2); c.rotate(dir * Math.PI / 2);
+    c.drawImage(W, -W.width / 2, -W.height / 2);
+    W = r; crop = null; layout();
+  }
+  function applyCrop(){
+    if(!crop || crop.w < 20 || crop.h < 20) return;
+    const f = W.width / cv.width;
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(crop.w * f)); out.height = Math.max(1, Math.round(crop.h * f));
+    out.getContext('2d').drawImage(W, crop.x * f, crop.y * f, crop.w * f, crop.h * f, 0, 0, out.width, out.height);
+    W = out; crop = null; layout();
+  }
+  function close(val){ window.removeEventListener('resize', layout); ov.remove(); resolve(val); }
+  const tools = document.createElement('div'); tools.className = 'img-tools'; tools.style.justifyContent = 'center';
+  tools.appendChild(makeBtn('↺ סיבוב שמאלה', () => rotate(-1)));
+  tools.appendChild(makeBtn('↻ סיבוב ימינה', () => rotate(1)));
+  tools.appendChild(makeBtn('✂ חתוך לבחירה', applyCrop));
+  tools.appendChild(makeBtn('איפוס (חזרה למקור)', () => { W = orig; crop = null; layout(); }));
+  const actions = document.createElement('div'); actions.className = 'img-tools'; actions.style.cssText = 'justify-content:center;margin-top:14px;';
+  const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'save-btn'; ok.textContent = 'אישור';
+  ok.addEventListener('click', () => {
+    let out = W;
+    if(crop && crop.w >= 20 && crop.h >= 20){
+      const f = W.width / cv.width;
+      out = document.createElement('canvas');
+      out.width = Math.max(1, Math.round(crop.w * f)); out.height = Math.max(1, Math.round(crop.h * f));
+      out.getContext('2d').drawImage(W, crop.x * f, crop.y * f, crop.w * f, crop.h * f, 0, 0, out.width, out.height);
+    }
+    close(out);
+  });
+  const cancel = makeBtn('ביטול', () => close(null));
+  actions.appendChild(ok); actions.appendChild(cancel);
+  box.appendChild(title); box.appendChild(hint); box.appendChild(cv); box.appendChild(tools); box.appendChild(actions);
+  ov.appendChild(box); document.body.appendChild(ov);
+  window.addEventListener('resize', layout);
+  layout();
+}
+
+function fileToDataUrl(file, removeBg){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const max = 240;
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * k)), h = Math.max(1, Math.round(img.height * k));
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      lastBgResult = removeBg ? whitenBackground(ctx, w, h) : 'off';
+      URL.revokeObjectURL(url);
+      resolve(cv.toDataURL('image/jpeg', 0.88));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
+/* optional: look up an ARASAAC symbol for single words that have no picture (off by default) */
+const symbolPending = new Map();
+const symbolCache = new Map(); /* typed word -> symbol url or null */
+function symbolUrlFor(id){ return 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png'; }
+/* prefer a pictogram whose keyword is exactly the word, so partial words don't get a wrong symbol */
+function pickSymbolId(data, word){
+  if(isBlocked(word)) return null;
+  data = safeSymbols(data);
+  if(!Array.isArray(data) || !data.length) return null;
+  const hasKw = data.some(r => Array.isArray(r.keywords));
+  if(!hasKw) return data[0]._id || null;
+  const hit = data.find(r => Array.isArray(r.keywords) && r.keywords.some(k => k && k.keyword === word));
+  return hit ? hit._id : null;
+}
+async function lookupSymbol(word){
+  if(symbolCache.has(word)) return symbolCache.get(word);
+  if(symbolApiDown) return null;
+  try{
+    const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(word));
+    if(r.status === 404){ symbolCache.set(word, null); return null; }
+    if(!r.ok) throw new Error('http ' + r.status);
+    const id = pickSymbolId(await r.json(), word);
+    const url = id ? symbolUrlFor(id) : null;
+    symbolCache.set(word, url);
+    return url;
+  }catch(e){ symbolApiDown = true; return null; }
+}
+/* a word typed by the student that is not in the vocabulary: show its symbol on the "say it" cards */
+async function searchSymbolIds(term){
+  if(!term || isBlocked(term)) return [];
+  try{
+    const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(term));
+    if(r.status === 404) return [];
+    if(!r.ok) return null;
+    const d = await r.json();
+    return Array.isArray(d) ? safeSymbols(d).map(x => x._id).filter(Boolean) : [];
+  }catch(e){ return null; }
+}
+let typedTimer = null, currentTypedWord = '';
+function applySymbolToPairs(url, pairs){
+  pairs.forEach(({item, btn}) => {
+    if(itemImageSrc(item) || item.icon) return;
+    item.symbolUrl = url; item.symbolAuto = true;
+    const ic = document.createElement('div');
+    ic.className = 'icon'; ic.setAttribute('aria-hidden','true');
+    if(fillVisual(ic, item)){ btn.classList.remove('no-icon'); btn.insertBefore(ic, btn.firstChild); }
+  });
+}
+function trackTypedSymbols(word, pairs){
+  clearTimeout(typedTimer);
+  currentTypedWord = pairs.length ? word : '';
+  if(!pairs.length || !autoSymbolsOn() || symbolApiDown || guessIcon(word)) return;
+  if(symbolCache.has(word)){ const u = symbolCache.get(word); if(u) applySymbolToPairs(u, pairs); return; }
+  typedTimer = setTimeout(async () => {
+    const u = await lookupSymbol(word);
+    if(u && currentTypedWord === word && document.body.contains(pairs[0].btn)) applySymbolToPairs(u, pairs);
+  }, 300);
+}
+let symbolApiDown = false;
+async function ensureSymbol(item, onReady){
+  if(!autoSymbolsOn() || symbolApiDown || item._typed) return;
+  if(itemImageSrc(item) || item.icon || item.noSymbol || item.symbolTried) return;
+  if(item.text.split(' ').length > 2 || NO_PREFIX_RE.test(item.text)) return;
+  if(symbolPending.has(item.id)){ symbolPending.get(item.id).push(onReady); return; }
+  symbolPending.set(item.id, [onReady]);
+  try{
+    const r = await fetch('https://api.arasaac.org/v1/pictograms/he/search/' + encodeURIComponent(item.text));
+    if(r.status === 404){ item.symbolTried = true; saveVocab(vocab); return; }
+    if(!r.ok) throw new Error('http ' + r.status);
+    const data = await r.json();
+    const id = pickSymbolId(data, item.text);
+    if(id){
+      item.symbolUrl = symbolUrlFor(id);
+      item.symbolAuto = true;
+      saveVocab(vocab);
+      (symbolPending.get(item.id) || []).forEach(fn => fn());
+    }else{
+      item.symbolTried = true; saveVocab(vocab);
+    }
+  }catch(e){
+    symbolApiDown = true;
+  }finally{
+    symbolPending.delete(item.id);
+  }
+}
+
+function makeCard(item, onSelect){
+  const cat = catById(item.category);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  const hasVis = !!(itemImageSrc(item) || item.icon);
+  btn.className = 'card' + (hasVis ? '' : ' no-icon');
+  if(cat){
+    btn.style.setProperty('--cat-color', cat.color);
+    btn.style.setProperty('--cat-tint', cat.tint);
+  }
+  if(hasVis){
+    const ic = document.createElement('div');
+    ic.className = 'icon';
+    ic.setAttribute('aria-hidden','true');
+    fillVisual(ic, item);
+    btn.appendChild(ic);
+  }
+  const lbl = document.createElement('div');
+  lbl.className = 'label';
+  lbl.textContent = genderize(item.displayText || item.text);
+  btn.appendChild(lbl);
+  btn.addEventListener('click', () => onSelect(item));
+  if(!hasVis){
+    ensureSymbol(item, () => {
+      const ic2 = document.createElement('div');
+      ic2.className = 'icon';
+      ic2.setAttribute('aria-hidden','true');
+      if(fillVisual(ic2, item)){ btn.classList.remove('no-icon'); btn.insertBefore(ic2, btn.firstChild); }
+    });
+  }
+  return btn;
+}
+
+function renderQuickAccess(){ /* removed: nothing is suggested until the student types */ }
+
+
+/* ===== words typed by the student that are not in the vocabulary ===== */
+const ICON_GUESS = {
+ 'כלב':'🐶','חתול':'🐱','סוס':'🐴','פרה':'🐄','ציפור':'🐦','דג':'🐟','פיל':'🐘','אריה':'🦁','ארנב':'🐰','קוף':'🐵','פרפר':'🦋',
+ 'ספר':'📚','עיפרון':'✏️','מחברת':'📓','מספריים':'✂️','כדור':'⚽','בלון':'🎈','מכונית':'🚗','אוטובוס':'🚌','רכבת':'🚆','מטוס':'✈️','אופניים':'🚲',
+ 'שמש':'☀️','גשם':'🌧️','ירח':'🌙','כוכב':'⭐','פרח':'🌸','עץ':'🌳','בית':'🏠','מיטה':'🛏️','כיסא':'🪑','דלת':'🚪','חלון':'🪟',
+ 'מוזיקה':'🎵','שיר':'🎵','סרט':'🎬','טלוויזיה':'📺','מצלמה':'📷','משחק':'🎮','פאזל':'🧩','קוביות':'🧱','ציור':'🎨','צבעים':'🎨',
+ 'חלב':'🥛','מיץ':'🧃','קפה':'☕','תה':'🍵','דבש':'🍯','אגוזים':'🥜','בוטנים':'🥜','פופקורן':'🍿','נקניק':'🌭','המבורגר':'🍔','צ׳יפס':'🍟',"צ'יפס":'🍟','שניצל':'🍗','עוף':'🍗','לימון':'🍋','דובדבן':'🍒','אבוקדו':'🥑','שוקו':'🥛','סוכרייה':'🍬','ממתק':'🍬',
+ 'חולצה':'👕','מכנסיים':'👖','נעליים':'👟','כובע':'🧢','מעיל':'🧥','גרביים':'🧦','תיק':'🎒','מטרייה':'☂️','שעון':'⌚','מפתח':'🔑','כסף':'💰','מתנה':'🎁',
+ 'אמא':'👩','אבא':'👨','סבתא':'👵','סבא':'👴','ילד':'🧒','ילדה':'👧','מורה':'🧑‍🏫','רופא':'🧑‍⚕️','חיבוק':'🤗','נשיקה':'😘'
+};
+function guessIcon(word){
+  if(ICON_GUESS[word]) return ICON_GUESS[word];
+  if(word.length > 2 && word[0] === 'ה' && ICON_GUESS[word.slice(1)]) return ICON_GUESS[word.slice(1)];
+  return '';
+}
+const HEBREW_TEXT = /^[\u05D0-\u05EA'"׳״\-]+( [\u05D0-\u05EA'"׳״\-]+)*$/;
+function normalizeText(t){ return t.replace(/\s+/g,' ').trim(); }
+function vocabHas(text){ return vocab.some(v => v.text === text || fullSentence(v) === text); }
+function canSayTyped(input){
+  return !isBlocked(input) && input.length >= 2 && input.length <= 40 && HEBREW_TEXT.test(input) && !vocabHas(input);
+}
+function makeTypedItem(input, want){
+  return {text: input, displayText: want ? 'אני רוצה ' + input : 'להגיד: ' + input, icon: guessIcon(input), category:'social', _typed:true, wantPrefix: want ? true : undefined};
+}
+/* a single typed Hebrew word, once spoken, joins the vocabulary automatically */
+function autoAddWord(text, want, symbolUrl){
+  if(text.indexOf(' ') !== -1 || vocabHas(text)) return;
+  vocab.push({id:'a'+Date.now(), text, category:'other', icon: guessIcon(text), keywords:[], priority:4, frequent:false, auto:true, ...(want ? {wantPrefix:true} : {}), ...(symbolUrl ? {symbolUrl, symbolAuto:true} : {})});
+  saveVocab(vocab);
+}
+
+function renderSuggestions(input){
+  const results = getSuggestions(input);
+  const clean = normalizeText(input);
+  const typedItems = canSayTyped(clean) ? (NO_PREFIX_RE.test(clean) ? [makeTypedItem(clean, false)] : [makeTypedItem(clean, true), makeTypedItem(clean, false)]) : [];
+  suggestGrid.innerHTML = '';
+  emptyHint.style.display = 'none';
+  const typedPairs = [];
+  const mkTyped = t => { const c = makeCard(t, selectItem); typedPairs.push({item:t, btn:c}); return c; };
+  if(results.length === 0) typedItems.forEach(t => suggestGrid.appendChild(mkTyped(t)));
+  results.forEach(item => suggestGrid.appendChild(makeCard(item, selectItem)));
+  if(results.length > 0) typedItems.forEach(t => suggestGrid.appendChild(mkTyped(t)));
+  trackTypedSymbols(clean, typedPairs);
+  if(typedItems.length === 0 && results.length === 0) emptyHint.style.display = 'block';
+  emptyHint.textContent = isBlocked(clean) ? 'את זה אי אפשר להגיד כאן' : 'לא מצאתי התאמה — נסה עוד אות אחת';
+}
+
+/* ===================== view switching ===================== */
+function showMain(){
+  commView.style.display = 'none';
+  mainView.style.display = 'block';
+}
+function showComm(){
+  mainView.style.display = 'none';
+  commView.style.display = 'block';
+}
+
+let lastRenderedVal = null;
+function updateTypingView(){
+  const val = typeInput.value.trim();
+  lastRenderedVal = val;
+  if(val.length === 0){
+    suggestionsSection.style.display = 'none';
+    document.body.classList.remove('typing');
+    fitSheet();
+  }else{
+    suggestionsSection.style.display = 'block';
+    renderSuggestions(val);
+    suggestionsSection.scrollTop = 0;
+    document.body.classList.add('typing');
+    fitSheet();
+    setTimeout(fitSheet, 250);
+  }
+}
+
+/* full sentence spoken/shown for a chosen item */
+const WANT_CATS = ['food','fruitveg','utensils','drink'];
+const SENTENCE_OVERRIDES = {
+  'שירותים':'אני צריך ללכת לשירותים',
+  'פיפי':'אני צריך לעשות פיפי',
+  'קקי':'אני צריך לעשות קקי'
+};
+const NO_PREFIX_RE = /^(אני|תן|תביא)(\s|$)/;
+const GENDER_KEY = 'heAacSafeGender_v1';
+function getGender(){ try{ return localStorage.getItem(GENDER_KEY) === 'f' ? 'f' : 'm'; }catch(e){ return 'm'; } }
+function setGender(g){ try{ localStorage.setItem(GENDER_KEY, g); }catch(e){} }
+/* first-person words that change for a girl (imperatives address the listener, so they stay) */
+const FIRST_PERSON_F = {'צריך':'צריכה','רעב':'רעבה','צמא':'צמאה','עייף':'עייפה','שמח':'שמחה','עצוב':'עצובה','כועס':'כועסה','מפחד':'מפחדת','לחוץ':'לחוצה','מתוסכל':'מתוסכלת','מרגיש':'מרגישה','מצליח':'מצליחה','מבין':'מבינה'};
+function genderize(text){
+  if(getGender() !== 'f') return text;
+  const words = text.split(' ');
+  if(!words.includes('אני')) return text;
+  return words.map(w => FIRST_PERSON_F[w] || w).join(' ');
+}
+/* add vowels to "רוצה" so the speech engine says the right form */
+function vocalize(text){
+  const g = getGender();
+  return text.split(' ').map(w => w === 'רוצה' ? (g === 'f' ? 'רוֹצָה' : 'רוֹצֶה') : w).join(' ');
+}
+function finalSentence(item){ return genderize(fullSentence(item)); }
+function fullSentence(item){
+  if(item.sentence) return item.sentence;
+  if(item.wantPrefix === true && !NO_PREFIX_RE.test(item.text)) return 'אני רוצה ' + item.text;
+  if(item.wantPrefix === false) return item.text;
+  if(SENTENCE_OVERRIDES[item.text]) return SENTENCE_OVERRIDES[item.text];
+  if(WANT_CATS.includes(item.category) && !/^(אני|תן|תביא)(\s|$)/.test(item.text)){
+    return 'אני רוצה ' + item.text;
+  }
+  return item.text;
+}
+
+let currentSpeech = '';
+let savedTyped = null;      /* vocabulary entry created for the current typed word, if any */
+let pendingTyped = null;    /* the typed word of the current selection */
+function buildVocabFromTyped(t){
+  return {id:'a'+Date.now()+Math.random().toString(36).slice(2,5), added:Date.now(), text:t.text, category:'other', icon:t.icon || '', keywords:[], priority:4, frequent:false, auto:true,
+    ...(t.wantPrefix ? {wantPrefix:true} : {}), ...(t.symbolUrl ? {symbolUrl:t.symbolUrl, symbolAuto:true} : {})};
+}
+const saveNote = document.getElementById('saveNote');
+const saveNoteText = document.getElementById('saveNoteText');
+const saveNoteBtn = document.getElementById('saveNoteBtn');
+function renderSaveNote(){
+  if(!pendingTyped){ saveNote.style.display = 'none'; return; }
+  saveNote.style.display = 'flex';
+  if(savedTyped){
+    saveNoteText.textContent = 'המילה נשמרה במאגר';
+    saveNoteBtn.textContent = 'בטל שמירה';
+  }else{
+    saveNoteText.textContent = (pendingTyped.icon || pendingTyped.symbolUrl) ? 'השמירה בוטלה' : 'לא נמצא סמל, המילה לא נשמרה במאגר';
+    saveNoteBtn.textContent = 'שמור במאגר';
+  }
+}
+saveNoteBtn.addEventListener('click', () => {
+  if(!pendingTyped) return;
+  if(savedTyped){
+    vocab = vocab.filter(v => v.id !== savedTyped.id);
+    savedTyped = null;
+  }else if(!vocabHas(pendingTyped.text)){
+    savedTyped = buildVocabFromTyped(pendingTyped);
+    vocab.push(savedTyped);
+  }
+  saveVocab(vocab);
+  renderSaveNote();
+});
+function selectItem(item){
+  if(itemBlocked(item)) return;
+  savedTyped = null; pendingTyped = null;
+  if(!item._typed){ item.lastUsed = Date.now(); saveVocab(vocab); }
+  if(item._typed){
+    pendingTyped = item;
+    if((item.icon || item.symbolUrl) && !vocabHas(item.text)){
+      savedTyped = buildVocabFromTyped(item);
+      savedTyped.lastUsed = Date.now();
+      vocab.push(savedTyped);
+      saveVocab(vocab);
+    }
+  }
+  renderSaveNote();
+  const sentence = finalSentence(item);
+  currentSpeech = vocalize(sentence);
+  const hasVisual = fillVisual(commIcon, item);
+  commIcon.style.display = hasVisual ? 'flex' : 'none';
+  commText.textContent = sentence;
+  document.body.classList.remove('typing');
+  fitSheet();
+  showComm();
+  speak(currentSpeech);
+}
+
+['input','keyup','compositionend'].forEach(ev => typeInput.addEventListener(ev, () => {
+  if(typeInput.value.trim() !== lastRenderedVal) updateTypingView();
+}));
+
+document.getElementById('replayBtn').addEventListener('click', () => {
+  speak(currentSpeech || commText.textContent);
+});
+document.getElementById('newSentenceBtn').addEventListener('click', () => {
+  lastTypedText = '';
+  typeInput.value = '';
+  showMain();
+  updateTypingView();
+  typeInput.focus();
+});
+document.getElementById('editBtn').addEventListener('click', () => {
+  typeInput.value = lastTypedText;
+  showMain();
+  updateTypingView();
+  typeInput.focus();
+});
+
+/* keep track of last typed text whenever a selection happens */
+typeInput.addEventListener('input', () => { lastTypedText = typeInput.value; });
+
+/* ===================== SETTINGS PANEL ===================== */
+const settingsOverlay = document.getElementById('settingsOverlay');
+const openSettingsBtn = document.getElementById('openSettings');
+const closeSettingsBtn = document.getElementById('closeSettings');
+const fText = document.getElementById('fText');
+const fIcon = document.getElementById('fIcon');
+const fFreq = document.getElementById('fFreq');
+const fWant = document.getElementById('fWant');
+const fImage = document.getElementById('fImage');
+let fImageData = null;
+const fRemoveBg = document.getElementById('fRemoveBg');
+fRemoveBg.checked = getRemoveBg();
+const fCamera = document.getElementById('fCamera');
+const fPreview = document.getElementById('fPreview');
+let fEdited = null;
+function showAddPreview(){
+  fPreview.textContent = '';
+  if(fImageData){
+    fPreview.style.display = 'flex'; fPreview.classList.add('has-img');
+    const im = document.createElement('img'); im.src = fImageData; im.alt = '';
+    fPreview.appendChild(im);
+  }else{
+    fPreview.style.display = 'none'; fPreview.classList.remove('has-img');
+  }
+}
+function applyAddImage(){
+  if(!fEdited){ fImageData = null; showAddPreview(); return; }
+  fImageData = canvasToDataUrl(fEdited, fRemoveBg.checked);
+  bgMessage();
+  showAddPreview();
+}
+async function pickAddImage(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  const c = await openImageEditor(f);
+  input.value = '';
+  if(!c) return;
+  fEdited = c;
+  applyAddImage();
+}
+fImage.addEventListener('change', () => pickAddImage(fImage));
+fCamera.addEventListener('change', () => pickAddImage(fCamera));
+document.getElementById('fCameraBtn').addEventListener('click', () => fCamera.click());
+document.getElementById('fGalleryBtn').addEventListener('click', () => fImage.click());
+fRemoveBg.addEventListener('change', () => { setRemoveBg(fRemoveBg.checked); applyAddImage(); });
+const toggleAddBtn = document.getElementById('toggleAddBtn');
+const addFieldset = document.getElementById('addFieldset');
+function setAddOpen(on){
+  addFieldset.style.display = on ? 'block' : 'none';
+  toggleAddBtn.textContent = on ? '✕ סגירה' : '＋ הוספת מילה חדשה';
+}
+toggleAddBtn.addEventListener('click', () => setAddOpen(addFieldset.style.display === 'none'));
+const settingsMsg = document.getElementById('settingsMsg');
+function showMsg(t){ settingsMsg.textContent = t; }
+const searchVocab = document.getElementById('searchVocab');
+const addItemBtn = document.getElementById('addItemBtn');
+const vocabListEl = document.getElementById('vocabList');
+
+
+/* row-level UI state: which item (if any) is being edited / confirmed for delete */
+let editArea = 'main';
+let editingId = null;
+let confirmDeleteId = null;
+
+function itemTime(it){
+  if(typeof it.added === 'number') return it.added;
+  const m = /^[aci](\d{13})/.exec(it.id || '');
+  return m ? parseInt(m[1], 10) : 0;
+}
+function recentItems(){
+  return vocab.filter(v => itemTime(v) > 0).sort((a, b) => itemTime(b) - itemTime(a)).slice(0, 8);
+}
+function usedItems(){
+  return vocab.filter(v => typeof v.lastUsed === 'number').sort((a, b) => b.lastUsed - a.lastUsed).slice(0, 10);
+}
+let recentOpen = false, usedOpen = false;
+function rowFor(item, area){
+  let el;
+  if(item.id === editingId && editArea === area) el = buildEditRow(item);
+  else if(item.id === confirmDeleteId && editArea === area) el = buildDeleteConfirmRow(item);
+  else el = buildViewRow(item, area);
+  el.dataset.id = item.id; el.dataset.area = area;
+  return el;
+}
+/* keep the row you are working on in view, below the sticky header */
+function focusRow(id, area){
+  requestAnimationFrame(() => {
+    const el = settingsOverlay.querySelector('[data-id="' + id + '"][data-area="' + area + '"]');
+    if(el) el.scrollIntoView({block:'start'});
+  });
+}
+function renderSection(name, items, open){
+  const field = document.getElementById(name + 'Fieldset');
+  const list = document.getElementById(name + 'List');
+  const more = document.getElementById(name + 'More');
+  field.style.display = items.length ? 'block' : 'none';
+  list.innerHTML = '';
+  (open ? items : items.slice(0, 1)).forEach(it => list.appendChild(rowFor(it, name)));
+  if(items.length > 1){
+    more.style.display = 'inline-block';
+    more.textContent = open ? 'הסתר ▴' : 'עוד (' + (items.length - 1) + ') ▾';
+  }else{
+    more.style.display = 'none';
+  }
+}
+function renderVocabList(){
+  const query = (searchVocab.value || '').trim();
+  renderSection('recent', query ? [] : recentItems(), recentOpen);
+  renderSection('used', query ? [] : usedItems(), usedOpen);
+  vocabListEl.innerHTML = '';
+  const matches = vocab.filter(it => !query || it.text.includes(query));
+  if(query && !matches.length){
+    const none = document.createElement('div');
+    none.className = 'empty-hint';
+    none.textContent = 'לא נמצאו תוצאות';
+    vocabListEl.appendChild(none);
+  }
+  matches.forEach(item => vocabListEl.appendChild(rowFor(item, 'main')));
+}
+document.getElementById('recentMore').addEventListener('click', () => { recentOpen = !recentOpen; renderVocabList(); });
+document.getElementById('usedMore').addEventListener('click', () => { usedOpen = !usedOpen; renderVocabList(); });
+
+function buildViewRow(item, area){
+  const cat = catById(item.category);
+  const row = document.createElement('div');
+  row.className = 'vocab-item';
+
+  const ic = document.createElement('div');
+  ic.className = 'icon-mini';
+  if(!fillVisual(ic, item)) ic.textContent = '·';
+  row.appendChild(ic);
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  const txt = document.createElement('div');
+  txt.className = 'txt';
+  txt.textContent = item.text;
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  meta.textContent = [itemBlocked(item) ? '⛔ חסומה לתלמידים' : '', item.frequent ? 'בשימוש תכוף' : '', item.auto ? 'נוסף אוטומטית' : '', (item.symbolAuto && !item.image && !item.noSymbol) ? 'סמל אוטומטי' : ''].filter(Boolean).join(' · ');
+  info.appendChild(txt); info.appendChild(meta);
+  row.appendChild(info);
+
+  const btns = document.createElement('div');
+  btns.className = 'btns';
+
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'icon-btn';
+  editBtn.textContent = '✎';
+  editBtn.title = 'עריכה';
+  editBtn.addEventListener('click', () => {
+    editingId = item.id; confirmDeleteId = null; editArea = area || 'main'; renderVocabList(); focusRow(item.id, editArea);
+  });
+  btns.appendChild(editBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'icon-btn';
+  delBtn.textContent = '🗑';
+  delBtn.title = 'מחיקה';
+  delBtn.addEventListener('click', () => {
+    confirmDeleteId = item.id; editingId = null; editArea = area || 'main'; renderVocabList(); focusRow(item.id, editArea);
+  });
+  btns.appendChild(delBtn);
+
+  row.appendChild(btns);
+  return row;
+}
+
+function buildEditRow(item){
+  const row = document.createElement('div');
+  row.className = 'vocab-item';
+  row.style.flexWrap = 'wrap';
+  row.style.alignItems = 'flex-end';
+
+  const textWrap = document.createElement('div');
+  textWrap.style.flex = '2 1 180px';
+  const textLabel = document.createElement('label');
+  textLabel.textContent = 'טקסט';
+  const textInput = document.createElement('input');
+  textInput.type = 'text';
+  textInput.value = item.text;
+  textInput.style.width = '100%';
+  textWrap.appendChild(textLabel); textWrap.appendChild(textInput);
+
+
+  const iconWrap = document.createElement('div');
+  iconWrap.style.flex = '0 1 140px';
+  const iconLabel = document.createElement('label');
+  iconLabel.textContent = 'אייקון';
+  const iconInput = document.createElement('input');
+  iconInput.type = 'text';
+  iconInput.maxLength = 4;
+  iconInput.value = item.icon || '';
+  iconInput.style.width = '100%';
+  iconWrap.appendChild(iconLabel); iconWrap.appendChild(iconInput);
+  const delEmoji = document.createElement('button');
+  delEmoji.type = 'button'; delEmoji.className = 'icon-btn';
+  delEmoji.style.width = 'auto'; delEmoji.style.padding = '0 10px'; delEmoji.style.marginTop = '6px';
+  delEmoji.textContent = 'מחק אימוג\'י';
+  delEmoji.addEventListener('click', () => { iconInput.value = ''; });
+  iconWrap.appendChild(delEmoji);
+
+  const imgWrap = document.createElement('div');
+  imgWrap.style.flex = '1 1 240px';
+  const imgLabel = document.createElement('label');
+  imgLabel.textContent = 'תמונה / סמל מהמכשיר';
+  const imgTools = document.createElement('div');
+  imgTools.className = 'img-tools';
+  const imgPrev = document.createElement('div');
+  imgPrev.className = 'icon-mini';
+  if(!fillVisual(imgPrev, item)) imgPrev.textContent = '·';
+  const imgFile = document.createElement('input');
+  imgFile.type = 'file'; imgFile.accept = 'image/*'; imgFile.style.display = 'none';
+  const imgCamera = document.createElement('input');
+  imgCamera.type = 'file'; imgCamera.accept = 'image/*'; imgCamera.setAttribute('capture', 'environment'); imgCamera.style.display = 'none';
+  const camBtn = makeBtn('📷 צילום', () => imgCamera.click());
+  const galBtn = makeBtn('🖼️ מהגלריה', () => imgFile.click());
+  const imgRemove = document.createElement('button');
+  imgRemove.type = 'button'; imgRemove.className = 'icon-btn';
+  imgRemove.style.width = 'auto'; imgRemove.style.padding = '0 10px';
+  imgRemove.textContent = 'הסר תמונה / סמל';
+  let pendingImage; /* undefined = unchanged, null = remove, string = new picture */
+  const bgRow = document.createElement('div');
+  bgRow.className = 'checkbox-row';
+  bgRow.style.marginTop = '6px';
+  const bgBox = document.createElement('input');
+  bgBox.type = 'checkbox'; bgBox.checked = getRemoveBg();
+  const bgLabel = document.createElement('label');
+  bgLabel.style.margin = '0'; bgLabel.textContent = 'הסר רקע אוטומטית';
+  bgRow.appendChild(bgBox); bgRow.appendChild(bgLabel);
+  let editedCanvas = null;
+  function applyEdited(){
+    if(!editedCanvas) return;
+    pendingImage = canvasToDataUrl(editedCanvas, bgBox.checked);
+    pendingSymbol = undefined;
+    bgMessage();
+    imgPrev.textContent = '';
+    imgPrev.classList.add('has-img');
+    const im = document.createElement('img'); im.src = pendingImage; im.alt = '';
+    imgPrev.appendChild(im);
+  }
+  async function pickPhoto(input){
+    const f = input.files && input.files[0];
+    if(!f) return;
+    const c = await openImageEditor(f);
+    input.value = '';
+    if(!c) return;
+    editedCanvas = c;
+    applyEdited();
+  }
+  imgFile.addEventListener('change', () => pickPhoto(imgFile));
+  imgCamera.addEventListener('change', () => pickPhoto(imgCamera));
+  bgBox.addEventListener('change', () => { setRemoveBg(bgBox.checked); fRemoveBg.checked = bgBox.checked; applyEdited(); });
+  imgRemove.addEventListener('click', () => {
+    pendingImage = null; pendingSymbol = undefined; imgFile.value = ''; imgCamera.value = ''; editedCanvas = null;
+    imgPrev.textContent = '·'; imgPrev.classList.remove('has-img');
+  });
+  imgTools.appendChild(imgPrev); imgTools.appendChild(camBtn); imgTools.appendChild(galBtn); imgTools.appendChild(imgRemove);
+  imgTools.appendChild(imgFile); imgTools.appendChild(imgCamera);
+  imgWrap.appendChild(imgLabel); imgWrap.appendChild(imgTools); imgWrap.appendChild(bgRow);
+
+  let pendingSymbol; /* undefined = unchanged, string = symbol chosen from the library */
+  const symBtn = document.createElement('button');
+  symBtn.type = 'button'; symBtn.className = 'backup-btn'; symBtn.style.marginTop = '8px';
+  symBtn.textContent = 'בחר / החלף סמל מהמאגר';
+  imgWrap.appendChild(symBtn);
+  const picker = document.createElement('div');
+  picker.style.cssText = 'flex:1 1 100%;display:none;border:2px solid var(--border);border-radius:14px;padding:12px;background:var(--bg);';
+  const pickRow = document.createElement('div'); pickRow.className = 'img-tools';
+  const pickInput = document.createElement('input'); pickInput.type = 'text'; pickInput.value = item.text; pickInput.style.flex = '1 1 160px';
+  const pickGo = document.createElement('button'); pickGo.type = 'button'; pickGo.className = 'save-btn'; pickGo.textContent = 'חפש';
+  pickRow.appendChild(pickInput); pickRow.appendChild(pickGo);
+  const pickMsg = document.createElement('div'); pickMsg.className = 'small-note';
+  const pickGrid = document.createElement('div'); pickGrid.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;';
+  picker.appendChild(pickRow); picker.appendChild(pickMsg); picker.appendChild(pickGrid);
+  async function runPick(){
+    pickGrid.textContent = ''; pickMsg.textContent = 'מחפש...';
+    const ids = await searchSymbolIds(pickInput.value.trim());
+    if(ids === null){ pickMsg.textContent = 'אין חיבור לספריית הסמלים. החיפוש עובד רק באתר החי, כשיש אינטרנט.'; return; }
+    if(!ids.length){ pickMsg.textContent = 'לא נמצאו סמלים. אפשר לנסות מילה אחרת.'; return; }
+    pickMsg.textContent = 'לחצי על הסמל המתאים:';
+    ids.slice(0, 30).forEach(id => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.style.cssText = 'width:84px;height:84px;padding:4px;border:2px solid var(--border);border-radius:12px;background:#fff;cursor:pointer;';
+      const im = document.createElement('img');
+      im.src = symbolUrlFor(id); im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:contain;';
+      b.appendChild(im);
+      b.addEventListener('click', () => {
+        pendingSymbol = symbolUrlFor(id);
+        if(item.image) pendingImage = null; else pendingImage = undefined;
+        imgFile.value = ''; imgCamera.value = ''; editedCanvas = null;
+        imgPrev.textContent = ''; imgPrev.classList.add('has-img');
+        const pv = document.createElement('img'); pv.src = pendingSymbol; pv.alt = '';
+        imgPrev.appendChild(pv);
+        picker.style.display = 'none';
+        showMsg('הסמל נבחר. לחצי "שמור" כדי לאשר');
+        requestAnimationFrame(() => row.scrollIntoView({block:'start'}));
+      });
+      pickGrid.appendChild(b);
+    });
+  }
+  pickGo.addEventListener('click', runPick);
+  pickInput.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); runPick(); } });
+  symBtn.addEventListener('click', () => {
+    picker.style.display = picker.style.display === 'none' ? 'block' : 'none';
+    if(picker.style.display === 'block') runPick();
+  });
+
+  const freqWrap = document.createElement('div');
+  freqWrap.className = 'checkbox-row';
+  freqWrap.style.flex = '0 1 auto';
+  const freqInput = document.createElement('input');
+  freqInput.type = 'checkbox';
+  freqInput.checked = !!item.frequent;
+  const freqLabel = document.createElement('label');
+  freqLabel.style.margin = '0';
+  freqLabel.textContent = 'תכוף';
+  freqWrap.appendChild(freqInput); freqWrap.appendChild(freqLabel);
+
+  const wantWrap = document.createElement('div');
+  wantWrap.className = 'checkbox-row';
+  wantWrap.style.flex = '0 1 auto';
+  const wantInput = document.createElement('input');
+  wantInput.type = 'checkbox';
+  const initialWant = fullSentence(item) === 'אני רוצה ' + item.text;
+  wantInput.checked = initialWant;
+  const wantLabel = document.createElement('label');
+  wantLabel.style.margin = '0';
+  wantLabel.textContent = 'להוסיף "אני רוצה"';
+  wantWrap.appendChild(wantInput); wantWrap.appendChild(wantLabel);
+
+  const btnWrap = document.createElement('div');
+  btnWrap.style.display = 'flex';
+  btnWrap.style.gap = '8px';
+  btnWrap.style.flex = '0 1 auto';
+
+  const saveBtn = document.createElement('button');
+  saveBtn.type = 'button';
+  saveBtn.className = 'save-btn';
+  saveBtn.textContent = 'שמור';
+  saveBtn.addEventListener('click', () => {
+    const newText = textInput.value.trim();
+    if(!newText) return;
+    if(isBlocked(newText) || isBlocked(iconInput.value)){ showMsg('המילה או הסמל חסומים ולא נשמרו'); return; }
+    item.text = newText;
+    item.icon = iconInput.value.trim();
+    item.frequent = freqInput.checked;
+    if(wantInput.checked !== initialWant) item.wantPrefix = wantInput.checked;
+    if(pendingImage === null){ delete item.image; if(item.symbolUrl) item.noSymbol = true; }
+    else if(typeof pendingImage === 'string'){ item.image = pendingImage; }
+    if(typeof pendingSymbol === 'string'){ item.symbolUrl = pendingSymbol; item.symbolAuto = false; item.noSymbol = false; }
+    if(!saveVocab(vocab)) showMsg('אין מספיק מקום בדפדפן לשמור את כל התמונות. אפשר למחוק תמונות ישנות.');
+    const area = editArea;
+    editingId = null;
+    renderVocabList();
+    focusRow(item.id, area);
+  });
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'icon-btn';
+  cancelBtn.style.width = 'auto';
+  cancelBtn.style.padding = '0 14px';
+  cancelBtn.textContent = 'ביטול';
+  cancelBtn.addEventListener('click', () => {
+    const area = editArea;
+    editingId = null; renderVocabList(); focusRow(item.id, area);
+  });
+
+  btnWrap.appendChild(saveBtn);
+  btnWrap.appendChild(cancelBtn);
+
+  row.appendChild(textWrap);
+  row.appendChild(freqWrap);
+  row.appendChild(wantWrap);
+  row.appendChild(iconWrap);
+  row.appendChild(imgWrap);
+  row.appendChild(btnWrap);
+  row.appendChild(picker);
+  return row;
+}
+
+function buildDeleteConfirmRow(item){
+  const row = document.createElement('div');
+  row.className = 'vocab-item';
+
+  const info = document.createElement('div');
+  info.className = 'info';
+  info.textContent = 'למחוק את "' + item.text + '"?';
+  info.style.fontWeight = '700';
+  row.appendChild(info);
+
+  const btns = document.createElement('div');
+  btns.className = 'btns';
+
+  const confirmBtn = document.createElement('button');
+  confirmBtn.type = 'button';
+  confirmBtn.className = 'save-btn';
+  confirmBtn.style.background = '#A85A46';
+  confirmBtn.textContent = 'מחק';
+  confirmBtn.addEventListener('click', () => {
+    vocab = vocab.filter(v => v.id !== item.id);
+    saveVocab(vocab);
+    confirmDeleteId = null;
+    renderVocabList();
+    renderQuickAccess();
+  });
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.type = 'button';
+  cancelBtn.className = 'icon-btn';
+  cancelBtn.style.width = 'auto';
+  cancelBtn.style.padding = '0 14px';
+  cancelBtn.textContent = 'ביטול';
+  cancelBtn.addEventListener('click', () => {
+    const area = editArea;
+    confirmDeleteId = null; renderVocabList(); focusRow(item.id, area);
+  });
+
+  btns.appendChild(confirmBtn);
+  btns.appendChild(cancelBtn);
+  row.appendChild(btns);
+  return row;
+}
+
+addItemBtn.addEventListener('click', () => {
+  const text = fText.value.trim();
+  if(!text) return;
+  if(isBlocked(text) || isBlocked(fIcon.value)){ showMsg('המילה או הסמל חסומים ולא נוספו'); return; }
+  const newItem = {
+    id: 'c' + Date.now(),
+    text,
+    category: 'other',
+    icon: fIcon.value.trim(),
+    keywords: [],
+    priority: 3,
+    frequent: fFreq.checked,
+    added: Date.now()
+  };
+  if(fWant.checked) newItem.wantPrefix = true;
+  if(fImageData) newItem.image = fImageData;
+  vocab.push(newItem);
+  if(!saveVocab(vocab)) showMsg('אין מספיק מקום בדפדפן לשמור את כל התמונות. אפשר למחוק תמונות ישנות.');
+  fText.value = '';
+  fIcon.value = '';
+  fFreq.checked = false;
+  fWant.checked = false;
+  fImage.value = ''; fCamera.value = ''; fImageData = null; fEdited = null; showAddPreview();
+  setAddOpen(false);
+  showMsg('המילה נוספה');
+  renderVocabList();
+  renderQuickAccess();
+});
+
+/* ===== backup / import ===== */
+const importFile = document.getElementById('importFile');
+let importMode = 'merge';
+function sanitizeItem(raw){
+  if(!raw || typeof raw.text !== 'string') return null;
+  const text = normalizeText(raw.text).slice(0, 60);
+  if(!text) return null;
+  const it = {
+    id: 'i' + Date.now() + Math.random().toString(36).slice(2, 7),
+    text,
+    category: CATEGORIES.some(c => c.id === raw.category) ? raw.category : 'other',
+    icon: typeof raw.icon === 'string' ? raw.icon.slice(0, 8) : '',
+    keywords: Array.isArray(raw.keywords) ? raw.keywords.filter(k => typeof k === 'string').slice(0, 10) : [],
+    priority: Number.isFinite(raw.priority) ? raw.priority : 4,
+    frequent: !!raw.frequent
+  };
+  if(typeof raw.image === 'string' && raw.image.startsWith('data:image/') && raw.image.length < 400000) it.image = raw.image;
+  if(typeof raw.symbolUrl === 'string' && raw.symbolUrl.startsWith('https://static.arasaac.org/')){ it.symbolUrl = raw.symbolUrl; it.symbolAuto = true; }
+  if(Number.isFinite(raw.added)) it.added = raw.added;
+  if(Number.isFinite(raw.lastUsed)) it.lastUsed = raw.lastUsed;
+  if(raw.noSymbol) it.noSymbol = true;
+  if(raw.auto) it.auto = true;
+  if(typeof raw.wantPrefix === 'boolean') it.wantPrefix = raw.wantPrefix;
+  if(typeof raw.sentence === 'string') it.sentence = raw.sentence.slice(0, 100);
+  return it;
+}
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = {app:'heAacSafe', version:1, exported:new Date().toISOString(), vocab, blocked:customBlocked};
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aac-vocab-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  showMsg('קובץ הגיבוי נשמר');
+});
+document.getElementById('importMergeBtn').addEventListener('click', () => { importMode = 'merge'; importFile.value = ''; importFile.click(); });
+document.getElementById('importReplaceBtn').addEventListener('click', () => { importMode = 'replace'; importFile.value = ''; importFile.click(); });
+importFile.addEventListener('change', () => {
+  const f = importFile.files && importFile.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    let items = [];
+    try{
+      const data = JSON.parse(reader.result);
+      const list = Array.isArray(data) ? data : data.vocab;
+      items = (Array.isArray(list) ? list : []).map(sanitizeItem).filter(Boolean);
+      if(Array.isArray(data.blocked)){
+        data.blocked.filter(x => typeof x === 'string').forEach(x => { if(!customBlocked.includes(x)) customBlocked.push(x.slice(0, 40)); });
+        saveBlocked(); renderBlocked();
+      }
+      items = items.filter(it => !isBuiltinBlocked(it.text) && !isBuiltinBlocked(it.icon));
+    }catch(e){}
+    if(!items.length){ showMsg('הקובץ לא מתאים: לא נמצאו מילים'); return; }
+    if(importMode === 'replace'){
+      vocab = items;
+    }else{
+      items.forEach(it => {
+        const i = vocab.findIndex(v => v.text === it.text);
+        if(i >= 0){ it.id = vocab[i].id; vocab[i] = it; } else { vocab.push(it); }
+      });
+    }
+    const ok = saveVocab(vocab);
+    renderVocabList();
+    showMsg(ok ? 'יובאו ' + items.length + ' מילים' : 'אין מספיק מקום בדפדפן לשמור את כל הקובץ');
+  };
+  reader.readAsText(f);
+});
+const genderM = document.getElementById('genderM'), genderF = document.getElementById('genderF');
+function syncGenderUI(){ (getGender() === 'f' ? genderF : genderM).checked = true; }
+[genderM, genderF].forEach(r => r.addEventListener('change', () => {
+  setGender(genderF.checked ? 'f' : 'm');
+  showMsg(genderF.checked ? 'המשפטים יאמרו בלשון נקבה' : 'המשפטים יאמרו בלשון זכר');
+}));
+const autoSymToggle = document.getElementById('autoSymToggle');
+autoSymToggle.addEventListener('change', () => {
+  setAutoSymbols(autoSymToggle.checked);
+  showMsg(autoSymToggle.checked ? 'חיפוש סמלים הופעל. הסמלים יופיעו כשהמילים יוצגו ברשימה' : 'חיפוש סמלים כובה');
+});
+
+searchVocab.addEventListener('input', () => {
+  renderVocabList();
+  const box = vocabListEl.closest('fieldset');
+  if(box) box.scrollIntoView({block:'start'});
+});
+
+function openSettings(){
+  settingsOverlay.hidden = false;
+  renderBlocked();
+  editingId = null;
+  confirmDeleteId = null;
+  showMsg('');
+  setAddOpen(false);
+  autoSymToggle.checked = autoSymbolsOn();
+  syncGenderUI();
+  renderVocabList();
+}
+
+/* ===== teacher gate: long press, then an exercise ===== */
+const gate = document.getElementById('gate'), gateA = document.getElementById('gateA'), gateMsg = document.getElementById('gateMsg');
+let holdTimer = null, gateAnswer = 0, fails = 0, lockedUntil = 0;
+function newExercise(){
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const units = r(2, 9), x = r(2, 9) * 10 + units, y = r(1, units);
+  gateAnswer = x - y;
+  document.getElementById('gateQ').textContent = x + ' − ' + y + ' = ?';
+  gateA.value = '';
+}
+function startHold(){
+  clearTimeout(holdTimer);
+  openSettingsBtn.classList.add('holding');
+  holdTimer = setTimeout(() => { endHold(); newExercise(); gateMsg.textContent = ''; gate.hidden = false; gateA.focus(); }, 2000);
+}
+function endHold(){ clearTimeout(holdTimer); openSettingsBtn.classList.remove('holding'); }
+openSettingsBtn.addEventListener('pointerdown', startHold);
+['pointerup','pointerleave','pointercancel','blur','keyup'].forEach(ev => openSettingsBtn.addEventListener(ev, endHold));
+openSettingsBtn.addEventListener('keydown', e => { if((e.key === 'Enter' || e.key === ' ') && !e.repeat){ e.preventDefault(); startHold(); } });
+openSettingsBtn.addEventListener('contextmenu', e => e.preventDefault());
+function checkGate(){
+  const wait = Math.ceil((lockedUntil - Date.now()) / 1000);
+  if(wait > 0){ gateMsg.textContent = 'נסו שוב בעוד ' + wait + ' שניות'; return; }
+  if(gateA.value.trim() === String(gateAnswer)){ fails = 0; gate.hidden = true; openSettings(); return; }
+  if(++fails >= 3){ fails = 0; lockedUntil = Date.now() + 30000; gateMsg.textContent = 'נסו שוב בעוד 30 שניות'; }
+  else gateMsg.textContent = 'תשובה לא נכונה';
+  newExercise();
+}
+document.getElementById('gateOk').addEventListener('click', checkGate);
+gateA.addEventListener('keydown', e => { if(e.key === 'Enter') checkGate(); });
+document.getElementById('gateCancel').addEventListener('click', () => { gate.hidden = true; });
+
+/* ===== teacher's blocked words ===== */
+function renderBlocked(){
+  const list = document.getElementById('blockList');
+  list.textContent = '';
+  customBlocked.forEach(w => list.appendChild(makeBtn(w + ' ✕', () => {
+    customBlocked = customBlocked.filter(x => x !== w); saveBlocked(); renderBlocked(); renderVocabList();
+  })));
+}
+function addBlocked(){
+  const input = document.getElementById('blockInput');
+  const w = normalizeText(input.value).slice(0, 40);
+  if(!cleanText(w)) return;
+  if(!customBlocked.includes(w)) customBlocked.push(w);
+  showMsg(saveBlocked() ? 'המילה נחסמה' : 'לא ניתן היה לשמור בדפדפן');
+  input.value = '';
+  renderBlocked(); renderVocabList();
+}
+document.getElementById('blockAdd').addEventListener('click', addBlocked);
+document.getElementById('blockInput').addEventListener('keydown', e => { if(e.key === 'Enter') addBlocked(); });
+closeSettingsBtn.addEventListener('click', () => { settingsOverlay.hidden = true; lastRenderedVal = null; updateTypingView(); });
+settingsOverlay.addEventListener('click', (e) => {
+  if(e.target === settingsOverlay) settingsOverlay.hidden = true;
+});
+
+
+/* size the dropdown to the visible space under the input (keyboard-aware) */
+function fitSheet(){
+  const vv = window.visualViewport;
+  let h = (vv && vv.height > 250) ? vv.height : window.innerHeight;
+  if(!(h > 250)) h = 600;
+  document.documentElement.style.setProperty('--vvh', Math.round(h) + 'px');
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', fitSheet);
+  window.visualViewport.addEventListener('scroll', fitSheet);
+}
+window.addEventListener('resize', fitSheet);
+
+/* ===================== INIT ===================== */
+renderQuickAccess();
+updateTypingView();
+</script>
+</body>
+</html>
