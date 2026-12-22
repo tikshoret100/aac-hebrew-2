@@ -439,6 +439,16 @@
       <div id="settingsMsg" role="status" style="color:var(--accent-dark);font-weight:600;min-height:1.2em;padding-top:6px;"></div>
     </div>
 
+    <fieldset>
+      <legend>מילים שאי אפשר להגיד</legend>
+      <div class="small-note">מילה או צירוף שתוסיפו לא יוצעו, לא ייאמרו ולא יישמרו. תוכן מיני ואיברים מוצנעים חסומים תמיד.</div>
+      <div class="img-tools">
+        <input type="text" id="blockInput" placeholder="מילה לחסימה" style="flex:1 1 180px;">
+        <button type="button" class="save-btn" id="blockAdd">חסום</button>
+      </div>
+      <div class="img-tools" id="blockList" style="margin-top:12px;"></div>
+    </fieldset>
+
     <fieldset id="recentFieldset" style="display:none;">
       <legend>נוספו לאחרונה</legend>
       <div class="vocab-list" id="recentList"></div>
@@ -502,16 +512,6 @@
     <fieldset>
       <legend>אוצר מילים קיים</legend>
       <div class="vocab-list" id="vocabList"></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>מילים שאי אפשר להגיד</legend>
-      <div class="small-note">מילה או צירוף שתוסיפו לא יוצעו, לא ייאמרו ולא יישמרו. תוכן מיני ואיברים מוצנעים חסומים תמיד.</div>
-      <div class="img-tools">
-        <input type="text" id="blockInput" placeholder="מילה לחסימה" style="flex:1 1 180px;">
-        <button type="button" class="save-btn" id="blockAdd">חסום</button>
-      </div>
-      <div class="img-tools" id="blockList" style="margin-top:12px;"></div>
     </fieldset>
 
     <fieldset>
@@ -729,6 +729,10 @@ const words = s => cleanText(s).split(' ');
 const SHORT_BLOCK = new Set(words('זין זיין פין פות שד שדיים אשך אשכים ציצי ציצים תחת ישבן טוסיק בולבול פופיק_לא פטמה פטמות דגדגן נרתיק ערוה ערווה זרע שפיך אנוס אונס אנס מציצה סקס פורנו זונה זונות מזדיין'));
 SHORT_BLOCK.delete(cleanText('פופיק_לא').split(' ')[0]); SHORT_BLOCK.delete('לא');
 const LONG_BLOCK = new Set(words('פטמות אשכים איבר_מין לזיין לזין מזדיינים הזדיינות תזדיין זיינתי זיינו שרמוטה שרמוטות מניאק אוננות לאונן מאונן אורגזמה זקפה חרמן חרמנית פורנוגרפיה סקסי מינית מיניות ארוטי עירום עירומה ערום ערומה קונדום וגינה פניס כוסית כוסיות').filter(w => w !== 'איבר' && w !== 'מינ'));
+/* איברים שאמורים להיות מכוסים בבגד */
+words('בטן בטני בטנו בטנה בטנכ טבור פופיק ירכ ירכי ירכו ירכה ירכיים ירכיימ מותן מותניים מתניים כתף כתפי כתפו כתפה כתפיים עכוז אחוריים בית_שחי').forEach(w => LONG_BLOCK.add(w));
+['בית','בתי'].forEach(w => LONG_BLOCK.delete(w));
+words('גב גבי_לא גבו שחי').filter(w => w !== 'לא' && w !== 'גבי').forEach(w => SHORT_BLOCK.add(w));
 const BLOCK_PHRASES = ['איבר מין','איברי מין','אברי מין','איבר המין','איברים מוצנעים','איברים פרטיים','יחסי מין','לעשות מין','קיום יחסים','כוס אמק','כוס אמא','כוס אחתק','כוס שלי','כוס שלך','כוס שלה','בולבול שלי','בולבול שלו'].map(cleanText);
 const EN_BLOCK = new Set('sex sexy porn penis vagina dick cock pussy boobs breast breasts nipple butt ass anus nude naked fuck'.split(' '));
 const BAD_EMOJI = /[\u{1F346}\u{1F51E}\u{1F4A6}\u{1F595}\u{1F459}\u{1F445}\u{1F48B}]/u;
