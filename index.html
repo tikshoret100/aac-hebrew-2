@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="מסך תקשורת">
 <title>כתיבה גלובלית – מוגן</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -380,7 +383,7 @@
     <button class="settings-btn" id="openSettings" aria-label="הגדרות מורה (לחיצה ארוכה)">⚙</button>
   </div>
 
-  <h1 class="title">מה אני רוצה לבקש או להגיד?</h1>
+  <h1 class="title">מה אני רוצה לכתוב או להגיד?</h1>
 
   <div id="mainView">
     <div class="input-wrap">
@@ -559,7 +562,7 @@ const catById = id => CATEGORIES.find(c=>c.id===id);
 /* priority: lower number = more essential / shown earlier when scores tie */
 const DEFAULT_VOCAB = [
   // FOOD
-  {text:'לאכול', wantPrefix:true, category:'food', icon:'🍽️', keywords:['אוכל','רעב'], priority:1, frequent:true},
+  {text:'לאכול', category:'food', icon:'🍽️', keywords:['אוכל','רעב'], priority:1, frequent:true},
   {text:'אוכל', category:'food', icon:'🍽️', keywords:[], priority:2, frequent:false},
   {text:'לחם', category:'food', icon:'🍞', keywords:[], priority:4, frequent:false},
   {text:'כריך', category:'food', icon:'🥪', keywords:[], priority:4, frequent:false},
@@ -619,7 +622,7 @@ const DEFAULT_VOCAB = [
   {text:'קשית', category:'utensils', icon:'', keywords:[], priority:5, frequent:false},
 
   // DRINK
-  {text:'לשתות', wantPrefix:true, category:'drink', icon:'💧', keywords:['שתייה','מים'], priority:1, frequent:true},
+  {text:'לשתות', category:'drink', icon:'💧', keywords:['שתייה','מים'], priority:1, frequent:true},
   {text:'מים', category:'drink', icon:'💧', keywords:['שתייה'], priority:2, frequent:true},
   {text:'בקבוק', category:'drink', icon:'🍶', keywords:['מים','שתייה'], priority:4, frequent:false},
   {text:'אני צמא', category:'drink', icon:'💧', keywords:['מים','שתייה'], priority:1, frequent:true},
@@ -644,12 +647,12 @@ const DEFAULT_VOCAB = [
   {text:'תביא לי', category:'help', icon:'', keywords:['עזרה'], priority:5, frequent:false},
 
   // BREAK / REST
-  {text:'הפסקה', wantPrefix:true, category:'break', icon:'🪑', keywords:['מנוחה'], priority:1, frequent:true},
+  {text:'הפסקה', category:'break', icon:'🪑', keywords:['מנוחה'], priority:1, frequent:true},
   {text:'אני צריך לנוח', category:'break', icon:'🛌', keywords:['מנוחה','עייף'], priority:2, frequent:false},
   {text:'אני עייף', category:'break', icon:'😴', keywords:['מנוחה'], priority:2, frequent:true},
-  {text:'לשבת', wantPrefix:true, category:'break', icon:'🪑', keywords:[], priority:4, frequent:false},
-  {text:'לצאת', wantPrefix:true, category:'break', icon:'🚪', keywords:[], priority:3, frequent:false},
-  {text:'להיות לבד', wantPrefix:true, category:'break', icon:'', keywords:[], priority:4, frequent:false},
+  {text:'לשבת', category:'break', icon:'🪑', keywords:[], priority:4, frequent:false},
+  {text:'לצאת', category:'break', icon:'🚪', keywords:[], priority:3, frequent:false},
+  {text:'להיות לבד', category:'break', icon:'', keywords:[], priority:4, frequent:false},
   {text:'אני צריך שקט', category:'break', icon:'🤫', keywords:[], priority:3, frequent:false},
 
   // PAIN / DISCOMFORT
@@ -673,16 +676,16 @@ const DEFAULT_VOCAB = [
   {text:'אני רוצה', category:'emotions', icon:'', keywords:[], priority:3, frequent:false},
 
   // SCHOOL / ACTIVITY
-  {text:'לעבוד', wantPrefix:true, category:'school', icon:'📝', keywords:[], priority:3, frequent:false},
-  {text:'לשחק', wantPrefix:true, category:'school', icon:'🧸', keywords:[], priority:2, frequent:false},
+  {text:'לעבוד', category:'school', icon:'📝', keywords:[], priority:3, frequent:false},
+  {text:'לשחק', category:'school', icon:'🧸', keywords:[], priority:2, frequent:false},
   {text:'סיימתי', category:'school', icon:'✅', keywords:[], priority:2, frequent:true},
   {text:'עוד לא סיימתי', category:'school', icon:'⏳', keywords:[], priority:3, frequent:false},
   {text:'מה עושים עכשיו?', category:'school', icon:'', keywords:[], priority:3, frequent:false},
-  {text:'מחשב', wantPrefix:true, category:'school', icon:'💻', keywords:[], priority:4, frequent:false},
-  {text:'טלפון', wantPrefix:true, category:'school', icon:'📱', keywords:[], priority:4, frequent:false},
-  {text:'לצייר', wantPrefix:true, category:'school', icon:'🎨', keywords:[], priority:4, frequent:false},
-  {text:'לצאת לחצר', wantPrefix:true, category:'school', icon:'🌳', keywords:[], priority:3, frequent:false},
-  {text:'הביתה', wantPrefix:true, category:'school', icon:'🏠', keywords:[], priority:2, frequent:true},
+  {text:'מחשב', category:'school', icon:'💻', keywords:[], priority:4, frequent:false},
+  {text:'טלפון', category:'school', icon:'📱', keywords:[], priority:4, frequent:false},
+  {text:'לצייר', category:'school', icon:'🎨', keywords:[], priority:4, frequent:false},
+  {text:'לצאת לחצר', category:'school', icon:'🌳', keywords:[], priority:3, frequent:false},
+  {text:'הביתה', category:'school', icon:'🏠', keywords:[], priority:2, frequent:true},
 
   // SOCIAL
   {text:'כן', category:'social', icon:'👍', keywords:[], priority:1, frequent:true},
@@ -690,13 +693,13 @@ const DEFAULT_VOCAB = [
   {text:'תודה', category:'social', icon:'🙏', keywords:[], priority:2, frequent:false},
   {text:'בבקשה', category:'social', icon:'', keywords:[], priority:3, frequent:false},
   {text:'שלום', category:'social', icon:'👋', keywords:[], priority:2, frequent:false},
-  {text:'לדבר', wantPrefix:true, category:'social', icon:'💬', keywords:[], priority:3, frequent:false},
+  {text:'לדבר', category:'social', icon:'💬', keywords:[], priority:3, frequent:false},
   {text:'חכה', category:'social', icon:'✋', keywords:[], priority:3, frequent:false},
   {text:'די', category:'social', icon:'✋', keywords:[], priority:2, frequent:false},
   {text:'תפסיק', category:'social', icon:'✋', keywords:[], priority:3, frequent:false},
   {text:'בוא איתי', category:'social', icon:'🚶', keywords:[], priority:3, frequent:false},
-  {text:'לבד', wantPrefix:true, category:'social', icon:'', keywords:[], priority:4, frequent:false},
-  {text:'שתבוא איתי', wantPrefix:true, category:'social', icon:'🚶', keywords:[], priority:4, frequent:false},
+  {text:'לבד', category:'social', icon:'', keywords:[], priority:4, frequent:false},
+  {text:'שתבוא איתי', category:'social', icon:'🚶', keywords:[], priority:4, frequent:false},
 ];
 
 /* quick-access defaults, referenced by text so they always reflect current vocab */
@@ -846,6 +849,13 @@ function setVocabVersion(n){
 }
 
 let vocab = loadVocab();
+/* פעם אחת: מבטל "אני רוצה" במילים שכבר נשמרו במכשיר */
+try{
+  if(!localStorage.getItem('heAacSafeNoWant_v1')){
+    vocab.forEach(v => delete v.wantPrefix);
+    if(saveVocab(vocab)) localStorage.setItem('heAacSafeNoWant_v1', '1');
+  }
+}catch(e){}
 
 /* ===================== FUZZY MATCH ===================== */
 function levenshtein(a,b){
@@ -1379,7 +1389,7 @@ function autoAddWord(text, want, symbolUrl){
 function renderSuggestions(input){
   const results = getSuggestions(input);
   const clean = normalizeText(input);
-  const typedItems = canSayTyped(clean) ? (NO_PREFIX_RE.test(clean) ? [makeTypedItem(clean, false)] : [makeTypedItem(clean, true), makeTypedItem(clean, false)]) : [];
+  const typedItems = canSayTyped(clean) ? (NO_PREFIX_RE.test(clean) ? [makeTypedItem(clean, false)] : [makeTypedItem(clean, false), makeTypedItem(clean, true)]) : [];
   suggestGrid.innerHTML = '';
   emptyHint.style.display = 'none';
   const typedPairs = [];
@@ -1421,7 +1431,7 @@ function updateTypingView(){
 }
 
 /* full sentence spoken/shown for a chosen item */
-const WANT_CATS = ['food','fruitveg','utensils','drink'];
+const WANT_CATS = [];
 const SENTENCE_OVERRIDES = {
   'שירותים':'אני צריך ללכת לשירותים',
   'פיפי':'אני צריך לעשות פיפי',
